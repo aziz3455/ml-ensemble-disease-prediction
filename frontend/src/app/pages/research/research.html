@@ -1,0 +1,546 @@
+<section class="container">
+
+  <div class="page-heading">
+
+    <span class="eyebrow">
+      ENSEMBLE LEARNING · EXPERIMENTAL RESULTS
+    </span>
+
+    <h1>Research dashboard</h1>
+
+    <p>
+      Explore the predictive performance, experimental
+      methodology and explainability of our models.
+    </p>
+
+  </div>
+
+  <!-- DATASET SELECTION -->
+
+  <div class="dataset-switch">
+
+    <button
+      [class.active]="selectedDataset() === 'D15'"
+      [attr.aria-pressed]="selectedDataset() === 'D15'"
+      (click)="selectedDataset.set('D15')">
+
+      <strong>D15</strong>
+      <span>HAM10000</span>
+
+    </button>
+
+    <button
+      [class.active]="selectedDataset() === 'D16'"
+      [attr.aria-pressed]="selectedDataset() === 'D16'"
+      (click)="selectedDataset.set('D16')">
+
+      <strong>D16</strong>
+      <span>Dermatology</span>
+
+    </button>
+
+  </div>
+
+  <div class="dataset-heading">
+
+    <h2>{{ current().name }}</h2>
+
+    <p>{{ current().description }}</p>
+
+  </div>
+
+  <!-- KEY PERFORMANCE INDICATORS -->
+
+  <div class="summary-grid">
+
+    <article class="stat-card">
+
+      <span>Training observations</span>
+
+      <strong>
+        {{ current().trainingSize | number }}
+      </strong>
+
+      <small>Model development</small>
+
+    </article>
+
+    <article class="stat-card">
+
+      <span>Test observations</span>
+
+      <strong>
+        {{ current().testSize | number }}
+      </strong>
+
+      <small>Independent evaluation</small>
+
+    </article>
+
+    <article class="stat-card">
+
+      <span>Best test accuracy</span>
+
+      <strong>
+        {{ bestAccuracy() * 100 | number:'1.2-2' }}%
+      </strong>
+
+      <small>Among evaluated finalists</small>
+
+    </article>
+
+    <article class="stat-card">
+
+      <span>Best test Macro F1</span>
+
+      <strong>
+        {{ bestF1() * 100 | number:'1.2-2' }}%
+      </strong>
+
+      <small>Primary evaluation metric</small>
+
+    </article>
+
+  </div>
+
+  <!-- PERFORMANCE CHART -->
+
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <span class="eyebrow">01 · PERFORMANCE</span>
+        <h2>Independent test comparison</h2>
+        <p>Select a metric to compare the final models.</p>
+      </div>
+
+    </div>
+
+    <div class="metric-switch">
+
+      @for (metric of metrics; track metric.key) {
+
+        <button
+          [class.active]="selectedMetric() === metric.key"
+          [attr.aria-pressed]="selectedMetric() === metric.key"
+          (click)="selectedMetric.set(metric.key)">
+
+          {{ metric.label }}
+
+        </button>
+
+      }
+
+    </div>
+
+    <div class="chart">
+
+      @for (model of sortedResults(); track model.name) {
+
+        <div class="chart-row">
+
+          <div class="chart-label">
+
+            <div>
+
+              <strong>{{ model.name }}</strong>
+
+              @if (model.deployed) {
+                <span class="deployed-tag">Deployed</span>
+              }
+
+              <small>{{ model.family }}</small>
+
+            </div>
+
+            <strong class="chart-value">
+
+              {{
+                model[selectedMetric()] * 100
+                | number:'1.2-2'
+              }}%
+
+            </strong>
+
+          </div>
+
+          <div class="chart-track">
+
+            <div class="chart-fill"
+                 [class.deployed]="model.deployed"
+                 [style.width.%]="
+                   model[selectedMetric()] * 100
+                 ">
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+      <div class="chart-axis">
+        <span>0%</span>
+        <span>25%</span>
+        <span>50%</span>
+        <span>75%</span>
+        <span>100%</span>
+      </div>
+
+      <p class="chart-caption">{{ metricLabel() }}</p>
+
+    </div>
+
+    <div class="selection-info">
+
+      <div>
+        <span>Best development configuration</span>
+        <strong>{{ current().bestCV }}</strong>
+      </div>
+
+      <div>
+        <span>Application classifier</span>
+        <strong>{{ current().deployedModel }}</strong>
+      </div>
+
+    </div>
+
+  </article>
+
+  <!-- PERFORMANCE TABLE -->
+
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <span class="eyebrow">02 · DETAILED RESULTS</span>
+
+      <h2>Evaluation metrics</h2>
+
+      <p>
+        Independent test results for the four
+        representative classifiers.
+      </p>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Model</th>
+
+            @for (metric of metrics; track metric.key) {
+              <th>{{ metric.label }}</th>
+            }
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (model of sortedResults(); track model.name) {
+
+            <tr>
+
+              <td>
+
+                <strong>{{ model.name }}</strong>
+
+                <small>{{ model.family }}</small>
+
+              </td>
+
+              @for (metric of metrics; track metric.key) {
+
+                <td [class.best-value]="
+                      isBest(model, metric.key)
+                    ">
+
+                  {{
+                    model[metric.key] * 100
+                    | number:'1.2-2'
+                  }}%
+
+                </td>
+
+              }
+
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <p class="table-note">
+      Highlighted values indicate the highest observed
+      score for each metric. Precision, Recall and F1
+      use macro averaging.
+    </p>
+
+  </article>
+
+  <!-- EXPLAINABLE AI -->
+
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <span class="eyebrow">03 · EXPLAINABLE AI</span>
+
+      <h2>Permutation Importance</h2>
+
+      <p>{{ current().xaiDescription }}</p>
+
+    </div>
+
+    <div class="importance-chart">
+
+      @for (feature of current().importance; track feature.name) {
+
+        <div class="chart-row">
+
+          <div class="chart-label">
+
+            <span>{{ feature.name }}</span>
+
+            <strong>
+              {{ feature.importance * 100 | number:'1.2-2' }}
+              pp
+            </strong>
+
+          </div>
+
+          <div class="chart-track">
+
+            <div class="importance-fill"
+                 [style.width.%]="
+                   feature.importance / maxImportance() * 100
+                 ">
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+    <div class="info-note">
+
+      <strong>How to interpret this chart</strong>
+
+      <p>
+        Each value represents the mean decrease in Macro F1
+        when a feature or feature group is randomly shuffled.
+        Larger decreases indicate greater predictive reliance.
+        Values are expressed in percentage points.
+      </p>
+
+      <p>
+        Feature importance is not evidence of a causal
+        medical relationship. These are global experimental
+        explanations, not explanations of individual predictions.
+      </p>
+
+    </div>
+
+  </article>
+
+  <!-- ADDITIONAL D15 FINDINGS -->
+
+  @if (selectedDataset() === 'D15') {
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <span class="eyebrow">04 · CALIBRATION</span>
+
+        <h2>Confidence and selective classification</h2>
+
+        <p>
+          Experimental results for the optimized Bagged ELM.
+        </p>
+
+      </div>
+
+      <div class="calibration-grid">
+
+        <div class="calibration-card">
+
+          <span>Expected calibration error</span>
+
+          <div class="calibration-value">
+            <del>0.5503</del>
+            <strong>0.0278</strong>
+          </div>
+
+          <small>Before and after Temperature Scaling</small>
+
+        </div>
+
+        <div class="calibration-card">
+
+          <span>Test coverage</span>
+
+          <strong>94.31%</strong>
+
+          <small>Predictions above the review threshold</small>
+
+        </div>
+
+        <div class="calibration-card">
+
+          <span>Accepted accuracy</span>
+
+          <strong>83.34%</strong>
+
+          <small>Accuracy on accepted test predictions</small>
+
+        </div>
+
+        <div class="calibration-card">
+
+          <span>Review threshold</span>
+
+          <strong>39.89%</strong>
+
+          <small>Selected using development predictions</small>
+
+        </div>
+
+      </div>
+
+      <div class="info-note">
+
+        <p>
+          Calibration and selective classification improve
+          the interpretation and filtering of model outputs.
+          They do not guarantee diagnostic correctness.
+        </p>
+
+      </div>
+
+    </article>
+
+  }
+
+  <!-- SCIENTIFIC METHODOLOGY -->
+
+  <div class="research-grid">
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <span class="eyebrow">METHODOLOGY</span>
+
+        <h2>Experimental pipeline</h2>
+
+      </div>
+
+      <div class="methodology">
+
+        @for (
+          step of current().methodology;
+          track step;
+          let index = $index
+        ) {
+
+          <div class="method-step">
+
+            <span class="method-number">{{ index + 1 }}</span>
+
+            <span>{{ step }}</span>
+
+          </div>
+
+        }
+
+      </div>
+
+    </article>
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <span class="eyebrow">CONCLUSIONS</span>
+
+        <h2>Main findings</h2>
+
+      </div>
+
+      <ul class="findings-list">
+
+        @for (finding of current().findings; track finding) {
+
+          <li>{{ finding }}</li>
+
+        }
+
+      </ul>
+
+    </article>
+
+  </div>
+
+  <!-- LIMITATIONS -->
+
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <span class="eyebrow">SCIENTIFIC LIMITATIONS</span>
+
+      <h2>Limitations and future work</h2>
+
+    </div>
+
+    <ul class="findings-list">
+
+      @for (
+        limitation of current().limitations;
+        track limitation
+      ) {
+
+        <li>{{ limitation }}</li>
+
+      }
+
+    </ul>
+
+    <div class="info-note">
+
+      Multi-dataset statistical comparisons are reserved
+      for the group-level evaluation.
+
+    </div>
+
+  </article>
+
+  <div class="disclaimer">
+
+    <strong>Research use only</strong>
+
+    <p>
+      All results are derived from experimental dataset
+      evaluations. This application is not intended
+      for clinical diagnosis or treatment decisions.
+    </p>
+
+  </div>
+
+</section>

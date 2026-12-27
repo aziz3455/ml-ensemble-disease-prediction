@@ -1,0 +1,98 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.navbar {
+  background: #142b3d;
+  color: white;
+  min-height: 72px;
+  padding: 16px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 750;
+  color: white;
+}
+
+.brand-icon {
+  background: #168577;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #b8c8d4;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+}
+
+nav a.active,
+nav a:hover {
+  color: white;
+  border-color: #5ee2c2;
+}
+
+.api-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #3b5264;
+  border-radius: 20px;
+  background: transparent;
+  color: white;
+  padding: 8px 14px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  background: #eab308;
+  border-radius: 50%;
+}
+
+.status-dot.online {
+  background: #34d399;
+}
+
+.status-dot.offline {
+  background: #ef4444;
+}
+
+main {
+  flex: 1;
+}
+
+footer {
+  text-align: center;
+  padding: 28px 16px;
+  color: #64748b;
+  font-size: 13px;
+  border-top: 1px solid #dbe4ec;
+}
+
+footer p {
+  margin-top: 8px;
+}

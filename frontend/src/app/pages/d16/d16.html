@@ -1,0 +1,435 @@
+<section class="container">
+
+  <a routerLink="/" class="back-link">
+    ← Back to dashboard
+  </a>
+
+  <div class="page-heading">
+
+    <span class="eyebrow">D16 · UCI DERMATOLOGY</span>
+
+    <h1>Dermatological disease classification</h1>
+
+    <p>
+      Classification of erythemato-squamous diseases
+      using clinical and histopathological characteristics.
+    </p>
+
+    <div class="tags">
+      <span>Extra Trees</span>
+      <span>34 features</span>
+      <span>6 classes</span>
+      <span>Tabular classification</span>
+    </div>
+
+  </div>
+
+  @if (error()) {
+
+    <div class="error-message" role="alert">
+      {{ error() }}
+    </div>
+
+  }
+
+  @if (schemaLoading()) {
+    <p>Connecting to the prediction API...</p>
+  }
+
+  @if (!schema() && !schemaLoading()) {
+
+    <button class="primary-button"
+            (click)="loadSchema()">
+      Retry connection
+    </button>
+
+  }
+
+  @if (schema()) {
+
+    <div class="analysis-layout">
+
+      <!-- INPUT PANEL -->
+
+      <article class="panel">
+
+        <div class="panel-heading">
+
+          <span class="step-number">01</span>
+          <h2>Input characteristics</h2>
+
+        </div>
+
+        <div class="form-toolbar">
+
+          <button class="example-button"
+                  [disabled]="loading()"
+                  (click)="loadExample()">
+            Load example
+          </button>
+
+          <button class="secondary-button"
+                  [disabled]="loading()"
+                  (click)="reset()">
+            Reset
+          </button>
+
+        </div>
+
+        @if (exampleLoaded()) {
+
+          <div class="example-notice">
+            Example loaded from the training dataset.
+            Expected class: Lichen planus.
+          </div>
+
+        }
+
+        <div class="completion">
+
+          <div class="completion-label">
+
+            <span>Required features completed</span>
+
+            <strong>
+              {{ completedCount() }} / {{ requiredCount() }}
+            </strong>
+
+          </div>
+
+          <div class="progress-track">
+
+            <div class="progress-fill"
+                 [style.width.%]="progress()">
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="scale-guide">
+
+          <strong>Feature severity scale</strong>
+
+          <div class="scale-items">
+            <span><b>0</b> Absent</span>
+            <span><b>1</b> Low</span>
+            <span><b>2</b> Moderate</span>
+            <span><b>3</b> High</span>
+          </div>
+
+        </div>
+
+        <fieldset [disabled]="loading()">
+
+          @for (group of groups(); track group.name) {
+
+            <details class="feature-group"
+                     [open]="group.name !== 'Histopathological'">
+
+              <summary>
+
+                <div>
+
+                  <h3>{{ group.title }}</h3>
+
+                  <small>{{ group.description }}</small>
+
+                </div>
+
+                <span class="group-count">
+  {{ groupCompleted(group.features) }}
+  / {{ group.features.length }}
+</span>
+
+              </summary>
+
+              <div class="group-content">
+
+                @for (
+                  feature of group.features;
+                  track feature.name
+                ) {
+
+                  <div class="feature-row">
+
+                    <label [attr.for]="'feature-' + feature.name">
+
+                      {{ formatName(feature.name) }}
+
+                      @if (!feature.required) {
+                        <small>Optional</small>
+                      }
+
+                    </label>
+
+                    @if (feature.name === 'age') {
+
+                      <input class="age-input"
+                             [id]="'feature-' + feature.name"
+                             type="number"
+                             min="0"
+                             max="120"
+                             placeholder="Unknown"
+                             [ngModel]="features()[feature.name]"
+                             (ngModelChange)="
+                               setFeature(feature.name, $event)
+                             ">
+
+                    } @else if (
+                      feature.name === 'family history'
+                    ) {
+
+                      <div class="severity-options binary">
+
+                        <button type="button"
+                                [class.selected]="
+                                  features()[feature.name] === 0
+                                "
+                                [attr.aria-pressed]="
+                                  features()[feature.name] === 0
+                                "
+                                (click)="setFeature(feature.name, 0)">
+                          No
+                        </button>
+
+                        <button type="button"
+                                [class.selected]="
+                                  features()[feature.name] === 1
+                                "
+                                [attr.aria-pressed]="
+                                  features()[feature.name] === 1
+                                "
+                                (click)="setFeature(feature.name, 1)">
+                          Yes
+                        </button>
+
+                      </div>
+
+                    } @else {
+
+                      <div class="severity-options">
+
+                        @for (value of ordinalValues; track value) {
+
+                          <button type="button"
+                                  [class.selected]="
+                                    features()[feature.name] === value
+                                  "
+                                  [attr.aria-label]="
+                                    feature.name + ': ' + value
+                                  "
+                                  [attr.aria-pressed]="
+                                    features()[feature.name] === value
+                                  "
+                                  (click)="
+                                    setFeature(feature.name, value)
+                                  ">
+
+                            {{ value }}
+
+                          </button>
+
+                        }
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            </details>
+
+          }
+
+          <button type="button"
+                  class="primary-button analyze-button"
+                  [disabled]="!formComplete() || loading()"
+                  (click)="analyze()">
+
+            @if (loading()) {
+              Classifying...
+            } @else {
+              Classify observation →
+            }
+
+          </button>
+
+          @if (!formComplete()) {
+
+            <p class="validation-note">
+              Complete all required characteristics to continue.
+              Age may be left empty.
+            </p>
+
+          }
+
+        </fieldset>
+
+      </article>
+
+      <!-- RESULTS PANEL -->
+
+      <article class="panel results-panel">
+
+        <div class="panel-heading">
+
+          <span class="step-number">02</span>
+
+          <h2>Classification results</h2>
+
+        </div>
+
+        @if (loading()) {
+
+          <div class="empty-state" aria-live="polite">
+
+            <div class="spinner"></div>
+
+            <h3>Analyzing observation</h3>
+
+            <p>
+              Processing the input characteristics
+              through the Extra Trees classifier.
+            </p>
+
+          </div>
+
+        } @else if (result(); as prediction) {
+
+          <div class="prediction-card">
+
+            <span class="eyebrow">
+              PREDICTED CLASS · {{ prediction.prediction.class_id }}
+            </span>
+
+            <h2>{{ prediction.prediction.disease }}</h2>
+
+            <div class="confidence-value">
+
+              {{ predictedScore() * 100 | number:'1.2-2' }}%
+
+            </div>
+
+            <p>Uncalibrated model probability score</p>
+
+          </div>
+
+          <div class="score-note">
+
+            This score represents the classifier's estimated
+            probability. It is not a clinically validated
+            confidence measure.
+
+          </div>
+
+          <h3 class="probability-title">
+            Class probability distribution
+          </h3>
+
+          @for (
+            item of prediction.probabilities;
+            track item.class_id
+          ) {
+
+            <div class="probability-row">
+
+              <div class="probability-label">
+
+                <span>
+                  {{ item.class_id }} — {{ item.disease }}
+                </span>
+
+                <strong>
+                  {{ item.probability * 100 | number:'1.2-2' }}%
+                </strong>
+
+              </div>
+
+              <div class="probability-track">
+
+                <div class="probability-fill"
+                     [class.selected-class]="
+                       item.class_id === prediction.prediction.class_id
+                     "
+                     [style.width.%]="item.probability * 100">
+                </div>
+
+              </div>
+
+            </div>
+
+          }
+
+          <div class="model-info">
+
+            <div>
+
+              <span>Classifier</span>
+
+              <strong>{{ prediction.model }}</strong>
+
+            </div>
+
+            <div>
+
+              <span>Independent test accuracy</span>
+
+              <strong>97.30%</strong>
+
+            </div>
+
+            <div>
+
+              <span>Independent test Macro F1</span>
+
+              <strong>96.97%</strong>
+
+            </div>
+
+          </div>
+
+        } @else {
+
+          <div class="empty-state">
+
+            <div class="empty-icon">⌁</div>
+
+            <h3>Ready for classification</h3>
+
+            <p>
+              Complete the clinical and histopathological
+              characteristics to generate a prediction.
+            </p>
+
+            <small>
+              Use Load example to test a dataset observation.
+            </small>
+
+          </div>
+
+        }
+
+      </article>
+
+    </div>
+
+    <div class="disclaimer">
+
+      <strong>Research use only</strong>
+
+      <p>
+        This application demonstrates an experimental
+        machine learning pipeline. Its predictions must
+        not be used as clinical diagnoses.
+      </p>
+
+    </div>
+
+  }
+
+</section>

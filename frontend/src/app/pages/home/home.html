@@ -1,0 +1,133 @@
+<section class="container">
+
+  <div class="hero">
+    <span class="eyebrow">
+      MACHINE LEARNING · MEDICAL RESEARCH
+    </span>
+
+    <h1>
+      Intelligent dermatology<br>
+      <span>classification</span>
+    </h1>
+
+    <p>
+      Exploring the performance of ensemble learning
+      through two complementary dermatological datasets.
+    </p>
+  </div>
+
+  <div class="modules">
+
+    <article class="module-card">
+
+      <div class="module-cover d15-cover">
+        <span>IMAGE ANALYSIS</span>
+        <strong>D15</strong>
+      </div>
+
+      <div class="module-content">
+
+        <span class="eyebrow">HAM10000</span>
+
+        <h2>Skin lesion classification</h2>
+
+        <p>
+          Image-based classification using PanDerm visual
+          embeddings and patient metadata.
+        </p>
+
+        <div class="tags">
+          <span>Vision Transformer</span>
+          <span>Bagged ELM</span>
+          <span>7 classes</span>
+        </div>
+
+        <div class="metrics">
+          <div>
+            <strong>80.21%</strong>
+            <small>Test accuracy</small>
+          </div>
+
+          <div>
+            <strong>63.85%</strong>
+            <small>Test Macro F1</small>
+          </div>
+        </div>
+
+        <a class="primary-button" routerLink="/d15">
+          Open classification module →
+        </a>
+
+      </div>
+    </article>
+
+    <article class="module-card">
+
+      <div class="module-cover d16-cover">
+        <span>CLINICAL DATA ANALYSIS</span>
+        <strong>D16</strong>
+      </div>
+
+      <div class="module-content">
+
+        <span class="eyebrow">UCI DERMATOLOGY</span>
+
+        <h2>Disease classification</h2>
+
+        <p>
+          Classification of erythemato-squamous diseases
+          using clinical and histopathological characteristics.
+        </p>
+
+        <div class="tags">
+          <span>Extra Trees</span>
+          <span>34 features</span>
+          <span>6 classes</span>
+        </div>
+
+        <div class="metrics">
+          <div>
+            <strong>97.30%</strong>
+            <small>Test accuracy</small>
+          </div>
+
+          <div>
+            <strong>96.97%</strong>
+            <small>Test Macro F1</small>
+          </div>
+        </div>
+
+        <a class="primary-button" routerLink="/d16">
+          Open classification module →
+        </a>
+
+      </div>
+    </article>
+
+  </div>
+
+  <section class="statistics">
+
+    <div>
+      <strong>2</strong>
+      <span>Medical datasets</span>
+    </div>
+
+    <div>
+      <strong>21</strong>
+      <span>Model configurations per dataset</span>
+    </div>
+
+    <div>
+      <strong>5</strong>
+      <span>Cross-validation folds</span>
+    </div>
+
+    <div>
+      <strong>13</strong>
+      <span>Disease and lesion class labels</span>
+    </div>
+
+  </section>
+
+</section>

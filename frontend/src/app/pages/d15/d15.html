@@ -1,0 +1,382 @@
+<section class="container">
+
+  <a routerLink="/" class="back-link">
+    ← Back to dashboard
+  </a>
+
+  <div class="page-heading">
+
+    <span class="eyebrow">D15 · HAM10000</span>
+
+    <h1>Skin lesion classification</h1>
+
+    <p>
+      Image-based classification using PanDerm visual
+      embeddings and optimized ensemble learning.
+    </p>
+
+    <div class="tags">
+      <span>PanDerm-Base</span>
+      <span>Bagged ELM</span>
+      <span>Temperature Scaling</span>
+      <span>GPU inference</span>
+    </div>
+
+  </div>
+
+  @if (error()) {
+    <div class="error-message" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (schemaLoading()) {
+    <p>Connecting to the prediction API...</p>
+  }
+
+  @if (!schema() && !schemaLoading()) {
+
+    <button class="primary-button"
+            (click)="loadSchema()">
+      Retry connection
+    </button>
+
+  }
+
+  <div class="analysis-layout">
+
+    <!-- INPUT PANEL -->
+
+    <article class="panel">
+
+      <div class="panel-heading">
+        <span class="step-number">01</span>
+        <h2>Input information</h2>
+      </div>
+
+      <form (ngSubmit)="analyze()">
+
+        <fieldset [disabled]="loading() || !schema()">
+
+          <label class="field-label">
+            Skin lesion image
+          </label>
+
+          <input type="file"
+                 id="lesion-image"
+                 class="file-input"
+                 accept="image/jpeg,image/png"
+                 #fileInput
+                 (change)="onFileSelected($event)">
+
+          <label for="lesion-image"
+                 class="upload-zone"
+                 [class.has-image]="imagePreview()">
+
+            @if (imagePreview(); as preview) {
+
+              <img [src]="preview"
+                   alt="Uploaded dermoscopic image">
+
+            } @else {
+
+              <div class="upload-icon">↑</div>
+
+              <strong>Choose an image</strong>
+
+              <span>
+                JPEG or PNG · Maximum 10 MB
+              </span>
+
+            }
+
+          </label>
+
+          @if (selectedFile) {
+
+            <div class="file-info">
+
+              <span>{{ selectedFile.name }}</span>
+
+              <button type="button"
+                      class="text-button"
+                      (click)="clearImage(); fileInput.value = ''">
+                Remove
+              </button>
+
+            </div>
+
+          }
+
+          <div class="metadata-heading">
+            <h3>Patient metadata</h3>
+            <small>Optional information</small>
+          </div>
+
+          <div class="field">
+
+            <label for="age">Age</label>
+
+            <input id="age"
+                   type="number"
+                   name="age"
+                   [(ngModel)]="age"
+                   (ngModelChange)="invalidateResult()"
+                   min="0"
+                   max="120"
+                   placeholder="Leave empty if unknown">
+
+          </div>
+
+          @if (schema(); as config) {
+
+            <div class="field">
+
+              <label for="sex">Sex</label>
+
+              <select id="sex"
+                      name="sex"
+                      [(ngModel)]="sex"
+                      (ngModelChange)="invalidateResult()">
+
+                @for (option of config.sex_options; track option) {
+
+                  <option [value]="option">
+                    {{ option }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+            <div class="field">
+
+              <label for="localization">Localization</label>
+
+              <select id="localization"
+                      name="localization"
+                      [(ngModel)]="localization"
+                      (ngModelChange)="invalidateResult()">
+
+                @for (
+                  option of config.localization_options;
+                  track option
+                ) {
+
+                  <option [value]="option">
+                    {{ option }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+          }
+
+          <div class="actions">
+
+            <button type="submit"
+                    class="primary-button analyze-button"
+                    [disabled]="!selectedFile || loading()">
+
+              @if (loading()) {
+                Analyzing...
+              } @else {
+                Analyze image →
+              }
+
+            </button>
+
+            <button type="button"
+                    class="secondary-button"
+                    (click)="reset(fileInput)">
+              Reset
+            </button>
+
+          </div>
+
+        </fieldset>
+
+      </form>
+
+    </article>
+
+    <!-- RESULTS PANEL -->
+
+    <article class="panel">
+
+      <div class="panel-heading">
+        <span class="step-number">02</span>
+        <h2>Classification results</h2>
+      </div>
+
+      @if (loading()) {
+
+        <div class="empty-state" aria-live="polite">
+
+          <div class="spinner"></div>
+
+          <h3>Analyzing image</h3>
+
+          <p>
+            Extracting visual features with PanDerm
+            and running the classification pipeline.
+          </p>
+
+          <small>
+            GPU model initialization may take a moment.
+          </small>
+
+        </div>
+
+      } @else if (result(); as prediction) {
+
+        <div class="prediction-card">
+
+          <span class="eyebrow">
+            PREDICTED CLASS · {{ prediction.prediction.class_id }}
+          </span>
+
+          <h2>{{ prediction.prediction.disease }}</h2>
+
+          <div class="confidence-value">
+            {{ prediction.confidence * 100 | number:'1.2-2' }}%
+          </div>
+
+          <p>Calibrated model confidence</p>
+
+        </div>
+
+        <div class="review-status"
+             [class.review-required]="prediction.requires_review">
+
+          @if (prediction.requires_review) {
+
+            <strong>Review required</strong>
+
+            <p>
+              The prediction is below the selected
+              model confidence threshold.
+            </p>
+
+          } @else {
+
+            <strong>Above review threshold</strong>
+
+            <p>
+              The prediction meets the model's
+              selected confidence criterion.
+            </p>
+
+          }
+
+          <small>
+            Threshold:
+            {{ prediction.confidence_threshold * 100
+               | number:'1.2-2' }}%
+          </small>
+
+        </div>
+
+        <h3 class="probability-title">
+          Class probability distribution
+        </h3>
+
+        @for (
+          item of prediction.probabilities;
+          track item.class_id
+        ) {
+
+          <div class="probability-row">
+
+            <div class="probability-label">
+
+              <span>
+                <strong>{{ item.class_id }}</strong>
+                — {{ item.disease }}
+              </span>
+
+              <strong>
+                {{ item.probability * 100 | number:'1.2-2' }}%
+              </strong>
+
+            </div>
+
+            <div class="probability-track">
+
+              <div class="probability-fill"
+                   [class.selected-class]="
+                     item.class_id === prediction.prediction.class_id
+                   "
+                   [style.width.%]="item.probability * 100">
+              </div>
+
+            </div>
+
+          </div>
+
+        }
+
+        <small class="probability-note">
+          The selected class may differ from the highest
+          probability because a melanoma-specific
+          decision adjustment is applied.
+        </small>
+
+        <div class="model-info">
+
+          <div>
+            <span>Classifier</span>
+            <strong>{{ prediction.model }}</strong>
+          </div>
+
+          <div>
+            <span>Feature extractor</span>
+            <strong>{{ prediction.extractor }}</strong>
+          </div>
+
+          <div>
+            <span>Inference device</span>
+            <strong>{{ prediction.device }}</strong>
+          </div>
+
+        </div>
+
+      } @else {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">⌁</div>
+
+          <h3>Ready for analysis</h3>
+
+          <p>
+            Upload a dermoscopic image and provide any
+            available metadata to generate a prediction.
+          </p>
+
+        </div>
+
+      }
+
+    </article>
+
+  </div>
+
+  <div class="disclaimer">
+
+    <strong>Research use only</strong>
+
+    <p>
+      This application demonstrates an experimental machine
+      learning pipeline. Its predictions and confidence
+      scores must not be used as clinical diagnoses.
+    </p>
+
+  </div>
+
+</section>

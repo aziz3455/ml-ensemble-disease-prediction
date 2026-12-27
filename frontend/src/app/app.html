@@ -1,0 +1,64 @@
+<header class="navbar">
+
+  <a class="brand" routerLink="/">
+    <span class="brand-icon">+</span>
+    DermaAI
+  </a>
+
+  <nav>
+
+    <a routerLink="/"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }">
+      Home
+    </a>
+
+    <a routerLink="/d15"
+       routerLinkActive="active">
+      HAM10000
+    </a>
+
+    <a routerLink="/d16"
+       routerLinkActive="active">
+      Dermatology
+    </a>
+
+    <a routerLink="/research"
+       routerLinkActive="active">
+      Research
+    </a>
+
+  </nav>
+
+  <button class="api-status"
+          (click)="checkHealth()">
+
+    <span class="status-dot"
+          [class.online]="apiStatus() === 'online'"
+          [class.offline]="apiStatus() === 'offline'">
+    </span>
+
+    @if (apiStatus() === 'online') {
+      API Online
+    } @else if (apiStatus() === 'offline') {
+      API Offline
+    } @else {
+      Connecting...
+    }
+
+  </button>
+
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>
+  DermaAI — Ensemble Learning Research Project
+
+  <p>
+    Educational research prototype.
+    Not a clinical diagnostic tool.
+  </p>
+</footer>
