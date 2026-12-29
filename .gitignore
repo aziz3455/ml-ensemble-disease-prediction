@@ -28,3 +28,6 @@ HAM10000/
 # Sauvegardes et archives locales
 *.bak
 *.zip
+backend/panderm/
+backend/legacy/
+backend/artifacts/*.tmp

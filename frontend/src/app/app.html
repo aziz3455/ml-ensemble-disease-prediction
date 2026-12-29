@@ -51,6 +51,8 @@
 
     @if (apiStatus() === 'online') {
       API Online
+    } @else if (apiStatus() === 'limited') {
+      API Limited
     } @else if (apiStatus() === 'offline') {
       API Offline
     } @else {

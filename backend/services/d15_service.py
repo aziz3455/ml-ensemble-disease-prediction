@@ -1,64 +1,14 @@
-from pathlib import Path
-
-import subprocess
-import threading
-import logging
-import json
 import io
 
-import cloudpickle
 import numpy as np
 import pandas as pd
-
 from PIL import Image
 from scipy.special import softmax
 
-
-logger = logging.getLogger(__name__)
-
-ARTIFACT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "artifacts"
-    / "d15_model.pkl"
-)
-
-PANDERM_PYTHON = (
-    Path.home() / "panderm_env/bin/python"
-)
-
-PANDERM_WORKER = (
-    Path(__file__).resolve().parent
-    / "panderm_worker.py"
-)
-
-GPU_LOCK = threading.Lock()
+from .bundles import bundle
+from .extractor import extract_visual_features
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
-
-
-# Chargement du modèle
-with open(ARTIFACT_PATH, "rb") as f:
-
-    artifact = cloudpickle.load(f)
-
-pipeline = artifact["pipeline"]
-
-classes = np.asarray(artifact["classes"])
-
-feature_names = artifact["feature_names"]
-
-visual_columns = artifact["visual_columns"]
-
-melanoma_bias = artifact["melanoma_bias"]
-
-temperature = artifact["temperature"]
-
-confidence_threshold = artifact["confidence_threshold"]
-
-assert np.array_equal(classes, pipeline.classes_)
-
-assert len(visual_columns) == 768
-
 
 CLASS_NAMES = {
     "akiec": "Actinic keratoses and intraepithelial carcinoma",
@@ -94,10 +44,10 @@ LOCALIZATION_OPTIONS = [
     "upper extremity"
 ]
 
-print("Modèle D15 chargé avec succès.")
-
-
 def get_schema():
+    artifact = bundle("d15")
+    classes = artifact["classes"]
+    confidence_threshold = artifact["confidence_threshold"]
 
     return {
         "dataset": artifact["dataset"],
@@ -151,67 +101,6 @@ def validate_input(image_bytes, age, sex, localization):
         raise ValueError("Invalid localization.")
 
 
-def extract_visual_features(image_bytes):
-
-    if not PANDERM_PYTHON.is_file():
-        raise RuntimeError("PanDerm environment not found.")
-
-    # Un seul processus GPU à la fois
-    with GPU_LOCK:
-
-        try:
-
-            result = subprocess.run(
-                [
-                    str(PANDERM_PYTHON),
-                    str(PANDERM_WORKER)
-                ],
-                input=image_bytes,
-                capture_output=True,
-                check=True,
-                timeout=180
-            )
-
-        except subprocess.CalledProcessError as error:
-
-            logger.error(
-                error.stderr.decode(errors="replace")[-3000:]
-            )
-
-            raise RuntimeError(
-                "PanDerm inference failed."
-            ) from error
-
-        except (subprocess.TimeoutExpired, OSError) as error:
-
-            raise RuntimeError(
-                "PanDerm worker unavailable."
-            ) from error
-
-    try:
-
-        output = json.loads(result.stdout)
-
-        embedding = np.asarray(
-            output["embedding"],
-            dtype=np.float32
-        )
-
-    except (ValueError, KeyError, TypeError) as error:
-
-        raise RuntimeError(
-            "Invalid PanDerm output."
-        ) from error
-
-    if embedding.shape != (768,):
-        raise RuntimeError("Invalid embedding dimensions.")
-
-    if not np.isfinite(embedding).all():
-        raise RuntimeError("Invalid embedding values.")
-
-    return embedding, output["device"]
-
-
 def predict(image_bytes, age, sex, localization):
 
     validate_input(
@@ -221,11 +110,19 @@ def predict(image_bytes, age, sex, localization):
         localization
     )
 
+    artifact = bundle("d15")
+    pipeline = artifact["pipeline"]
+    classes = np.asarray(artifact["classes"])
+    feature_names = artifact["feature_names"]
+    visual_columns = artifact["visual_columns"]
+    melanoma_bias = artifact["melanoma_bias"]
+    temperature = artifact["temperature"]
+    confidence_threshold = artifact["confidence_threshold"]
+
     embedding, device = extract_visual_features(
         image_bytes
     )
 
-    # Reconstruction des données originales
     row = {
         "age": np.nan if age is None else age,
         "sex": sex,
@@ -241,14 +138,13 @@ def predict(image_bytes, age, sex, localization):
         columns=feature_names
     )
 
-    # Prédiction du pipeline complet
     probabilities = pipeline.predict_proba(X)[0]
 
     scores = np.log(
         np.clip(probabilities, 1e-12, 1)
     )
 
-    # Biais de décision pour le mélanome
+    # Bias affects selection only, never the calibrated distribution.
     decision_scores = scores.copy()
 
     mel_index = np.flatnonzero(
@@ -265,7 +161,6 @@ def predict(image_bytes, age, sex, localization):
         classes[predicted_index]
     )
 
-    # Calibration indépendante du biais de décision
     calibrated = softmax(
         scores / temperature
     )

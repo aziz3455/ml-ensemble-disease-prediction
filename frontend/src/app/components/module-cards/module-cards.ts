@@ -20,9 +20,9 @@ import { ModulesService, ModuleSummary } from '../../services/modules';
         <span class="eyebrow">GROUP DATASETS · TABULAR DATA</span>
         <h2>Model comparison on the group's datasets</h2>
         <p>
-          Each dataset is compared with the same 16 models (bagging, boosting,
-          stacking, single tree and a logistic-regression reference), the same
-          nested cross-validation and the same statistical tests.
+          The kidney modules compare 16 models. The liver modules also include
+          three neural network approaches. Open a module to see its evaluation
+          protocol, results and examples.
         </p>
       </div>
 

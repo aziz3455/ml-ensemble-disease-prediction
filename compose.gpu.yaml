@@ -1,0 +1,8 @@
+services:
+  backend:
+    build:
+      args:
+        TORCH_VARIANT: cu130
+    environment:
+      PANDERM_DEVICE: cuda
+    gpus: all

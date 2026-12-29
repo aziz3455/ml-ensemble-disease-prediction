@@ -11,8 +11,7 @@
     </h1>
 
     <p>
-      Comparing bagging, boosting and stacking on four medical datasets:
-      skin lesions, dermatology, chronic kidney disease and kidney stones.
+      Compare bagging, boosting and stacking across skin, kidney and liver datasets.
     </p>
   </div>
 
@@ -106,13 +105,13 @@
 
   </div>
 
-  <app-module-cards />
+  <app-module-cards #groupCards />
 
   <section class="statistics">
 
     <div>
-      <strong>4</strong>
-      <span>Medical datasets</span>
+      <strong>{{ 2 + groupCards.modules().length }}</strong>
+      <span>Prediction modules</span>
     </div>
 
     <div>

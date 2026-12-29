@@ -1,31 +1,17 @@
-from pathlib import Path
 import math
 
-import cloudpickle
 import numpy as np
 import pandas as pd
 
-
-ARTIFACT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "artifacts"
-    / "d16_model.pkl"
-)
-
-# Chargement du modèle au démarrage
-with open(ARTIFACT_PATH, "rb") as f:
-    artifact = cloudpickle.load(f)
-
-pipeline = artifact["pipeline"]
-feature_names = artifact["feature_names"]
-class_names = artifact["class_names"]
-classes = artifact["classes"]
-
-print("Modèle D16 chargé avec succès.")
+from .bundles import bundle
 
 
 def get_schema():
 
+    artifact = bundle("d16")
+    feature_names = artifact["feature_names"]
+    class_names = artifact["class_names"]
+    classes = artifact["classes"]
     schema = []
 
     for index, feature in enumerate(feature_names):
@@ -77,6 +63,7 @@ def get_schema():
 
 def validate_features(features):
 
+    feature_names = bundle("d16")["feature_names"]
     unknown = set(features) - set(feature_names)
 
     if unknown:
@@ -90,7 +77,6 @@ def validate_features(features):
 
         value = features.get(feature)
 
-        # L'âge peut être manquant
         if feature == "age" and value is None:
             validated[feature] = np.nan
             continue
@@ -132,6 +118,10 @@ def validate_features(features):
 
 def predict(features):
 
+    artifact = bundle("d16")
+    pipeline = artifact["pipeline"]
+    feature_names = artifact["feature_names"]
+    class_names = artifact["class_names"]
     validated = validate_features(features)
 
     X = pd.DataFrame(

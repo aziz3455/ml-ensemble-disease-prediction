@@ -1,157 +1,46 @@
-from fastapi import (
-    FastAPI,
-    HTTPException,
-    UploadFile,
-    File,
-    Form
-)
+import os
 
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
-from pydantic import (
-    BaseModel,
-    StrictInt,
-    StrictFloat
-)
+from modules.registry import registry_ids, router as modules_router
+from routes import d15, d16
+from services import extractor
+from services.bundles import Unavailable, bundle
 
-from services import d15_service, d16_service
-from modules.registry import router as modules_router, registry_ids
-
-
-app = FastAPI(
-    title="DermaAI API",
-    description="Ensemble Learning Research Platform",
-    version="1.0.0"
-)
-
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:4200",
-        "http://127.0.0.1:4200"
-    ],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
-
-
-# Modules « jeux de données du groupe » (Fusion D12+D13, D14, et les prochains) : voir backend/modules/README_MODULE.md
+app = FastAPI(title="DermaAI API", description="Ensemble Learning Research Platform",
+              version="1.0.0")
+app.include_router(d15.router)
+app.include_router(d16.router)
 app.include_router(modules_router)
 
 
-class D16PredictionRequest(BaseModel):
-
-    features: dict[
-        str, StrictInt | StrictFloat | None
-    ]
+@app.exception_handler(Unavailable)
+async def unavailable(request, exc):
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
 
 
 @app.get("/")
 def root():
-
-    return {
-        "application": "DermaAI",
-        "status": "running",
-        "version": "1.0.0"
-    }
+    return {"application": "DermaAI", "status": "running", "version": app.version}
 
 
 @app.get("/api/health")
 def health():
-
+    models = {}
+    for dataset in ("d15", "d16"):
+        try:
+            bundle(dataset)
+            models[dataset.upper()] = "loaded"
+        except Unavailable:
+            models[dataset.upper()] = "unavailable"
+    state = extractor.status()
+    available = state not in ("missing assets", "unavailable")
     return {
-        "status": "healthy",
-        "models": {
-            "D15": "classifier loaded",
-            "D16": "loaded"
-        },
-        "panderm_environment_available":
-            d15_service.PANDERM_PYTHON.is_file(),
-        "modules": registry_ids()
+        "status": "healthy" if available and "unavailable" not in models.values() else "degraded",
+        "models": models,
+        "modules": registry_ids(),
+        "panderm_environment_available": available,
+        "panderm": state,
+        "device_mode": os.getenv("PANDERM_DEVICE", "auto"),
     }
-
-
-# =========================
-# D16 - Dermatology
-# =========================
-
-@app.get("/api/d16/schema")
-def d16_schema():
-
-    return d16_service.get_schema()
-
-
-@app.post("/api/d16/predict")
-def d16_predict(request: D16PredictionRequest):
-
-    try:
-
-        return d16_service.predict(
-            request.features
-        )
-
-    except ValueError as error:
-
-        raise HTTPException(
-            status_code=422,
-            detail=str(error)
-        ) from error
-
-
-# =========================
-# D15 - HAM10000
-# =========================
-
-@app.get("/api/d15/schema")
-def d15_schema():
-
-    return d15_service.get_schema()
-
-
-@app.post("/api/d15/predict")
-def d15_predict(
-    image: UploadFile = File(...),
-    age: float | None = Form(None),
-    sex: str = Form("unknown"),
-    localization: str = Form("unknown")
-):
-
-    try:
-
-        image_bytes = image.file.read(
-            d15_service.MAX_IMAGE_BYTES + 1
-        )
-
-        if len(image_bytes) > d15_service.MAX_IMAGE_BYTES:
-
-            raise HTTPException(
-                status_code=413,
-                detail="Maximum image size is 10 MB."
-            )
-
-        return d15_service.predict(
-            image_bytes,
-            age,
-            sex,
-            localization
-        )
-
-    except ValueError as error:
-
-        raise HTTPException(
-            status_code=422,
-            detail=str(error)
-        ) from error
-
-    except RuntimeError as error:
-
-        raise HTTPException(
-            status_code=503,
-            detail=str(error)
-        ) from error
-
-    finally:
-
-        image.file.close()

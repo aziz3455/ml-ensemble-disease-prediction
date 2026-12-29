@@ -26,6 +26,7 @@ export interface ModuleSummary {
   subtitle: string;
   eyebrow: string;
   nav_label: string;
+  nav_group?: string;
   dataset_name: string;
   description: string;
   n_samples: number | null;
@@ -172,7 +173,7 @@ export class ModulesService {
 
   private http = inject(HttpClient);
 
-  private readonly baseUrl = 'http://localhost:8000/api/modules';
+  private readonly baseUrl = '/api/modules';
 
   list() {
     return this.http.get<ModuleSummary[]>(this.baseUrl);

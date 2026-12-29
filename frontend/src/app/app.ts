@@ -31,7 +31,7 @@ export class App implements OnInit {
   groups = computed(() => {
     const out: { name: string; items: ModuleSummary[] }[] = [];
     for (const m of this.modules()) {
-      const name = (m as any).nav_group || 'Other';
+      const name = m.nav_group || 'Other';
       let g = out.find(x => x.name === name);
       if (!g) { g = { name, items: [] }; out.push(g); }
       g.items.push(m);
@@ -40,7 +40,7 @@ export class App implements OnInit {
   });
 
   apiStatus = signal<
-    'checking' | 'online' | 'offline'
+    'checking' | 'online' | 'limited' | 'offline'
   >('checking');
 
   ngOnInit() {
@@ -61,7 +61,7 @@ export class App implements OnInit {
         this.apiStatus.set(
           response.status === 'healthy'
             ? 'online'
-            : 'offline'
+            : 'limited'
         );
       },
       error: () => {

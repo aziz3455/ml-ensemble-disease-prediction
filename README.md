@@ -1,225 +1,134 @@
-# DermaAI — Ensemble Learning pour la prédiction de maladies
+# ml-ensemble-disease-prediction
 
-Application web (backend **FastAPI** + frontend **Angular**) du projet *Ensemble Learning – Classification*. Elle reprend l'article de **Mahajan, Uddin et al. (2024)**, *Health and Technology* 14:597-613, qui compare le bagging, le boosting et le stacking pour prédire des maladies, et elle va plus loin : mêmes 16 modèles, mêmes tests statistiques, et une interface pour **essayer les modèles sur un patient**.
+## DermaAI — ensemble learning research prototype
 
-> **Usage recherche et pédagogique uniquement.** L'application ne pose aucun diagnostic.
+Angular 21 and FastAPI expose three disease groups. Each dataset has its own prediction pipeline.
 
----
+| Menu | Pages | Inference |
+| --- | --- | --- |
+| Skin | D15 HAM10000, D16 UCI Dermatology | Frozen PanDerm + Bagged ELM, Extra Trees (Joblib) |
+| Kidney | Fusion D12+D13, D14 | Shared module registry, 16 models each |
+| Liver | D5 BUPA, D6 ILPD, D7 HCC/ICC | Shared module registry, 19 models each |
 
-## Sommaire
+See the [group guide in French](docs/group-modules.md) for the experimental
+protocol, kidney results, limitations, and modules-only launchers. For new
+binary modules follow [README_MODULE.md](backend/modules/README_MODULE.md);
+for custom pipelines use [the integration guide](docs/dataset-integration.md).
 
-1. [Ce que contient l'application](#ce-que-contient-lapplication)
-2. [Installation](#installation)
-3. [Lancement](#lancement)
-4. [Les pages](#les-pages)
-5. [Protocole expérimental](#protocole-expérimental)
-6. [Résultats des modules Fusion et D14](#résultats-des-modules-fusion-et-d14)
-7. [Ajouter sa partie (un module par jeu de données)](#ajouter-sa-partie)
-8. [Architecture du dépôt](#architecture-du-dépôt)
-9. [API REST](#api-rest)
-10. [Limites connues](#limites-connues)
-11. [Équipe](#équipe)
+This is an educational application, **not a clinical diagnostic tool**.
+Use only approved demonstration inputs. PanDerm pretraining overlap with
+HAM10000 cannot be excluded.
 
----
+### Portable start (CPU)
 
-## Ce que contient l'application
+Use Git and a recent Docker Desktop or Docker Engine with Compose v2.30+
+and Linux containers. Use a trusted checkout containing both Joblib bundles.
 
-| Partie | Jeu de données | Type | Page |
-| --- | --- | --- | --- |
-| D15 | HAM10000 (lésions de peau) | images + métadonnées, 7 classes | `/d15` |
-| D16 | UCI Dermatology | 34 variables cliniques, 6 classes | `/d16` |
-| **Fusion D12+D13** | maladie rénale chronique (400 patients) | 24 variables cliniques, binaire | `/module/fusion` |
-| **D14** | cristaux d'oxalate de calcium (90 lignes) | 6 mesures d'urine, binaire | `/module/d14` |
-| *vos jeux* | *à ajouter* | | `/module/<id>` |
-
-Les pages **Fusion** et **D14** sont des *modules* : une page unique, générique, alimentée par un dossier de données. Ajouter un jeu de données = ajouter un dossier, sans toucher au code (voir [Ajouter sa partie](#ajouter-sa-partie)).
-
-Chaque module offre trois onglets :
-
-- **Predict** : formulaire généré depuis le schéma du module, patients d'exemple (vraies lignes du jeu de données), réponse du modèle déployé **et** des 16 modèles.
-- **Model comparison** : classement des 16 modèles sur 6 métriques (accuracy, precision, recall, F1, ROC-AUC, AUPRC) avec intervalles de confiance, tests statistiques, matrice de confusion, scores par pli, hyperparamètres retenus, importance des variables.
-- **Data & method** : description des données, valeurs manquantes, protocole, lecture des métriques.
-
----
-
-## Installation
-
-Prérequis : **Python 3.10+** et **Node.js 20+** (npm).
-
-```bash
-git clone https://github.com/aziz3455/ml-ensemble-disease-prediction.git
+~~~sh
+git clone -b interface https://github.com/aziz3455/ml-ensemble-disease-prediction.git
 cd ml-ensemble-disease-prediction
-git checkout interface
+docker compose up --build
+~~~
 
-# 1) Backend
-python -m venv .venv
-# Windows : .venv\Scripts\activate      macOS/Linux : source .venv/bin/activate
-pip install -r backend/requirements.txt
+Open [DermaAI](http://localhost:4200) and [API health](http://localhost:4200/api/health).
+First build requires internet and space for the Python and Node images.
+No manual dataset download, notebook, virtual environment or GPU is needed.
+The Skin classifiers are never retrained. The other modules use their included
+CSV files and saved settings to fit models in the background on a cache miss.
+Their examples may be training observations. The reported research results
+come from results.json, not these live predictions. Their ignored .cache folders
+survive a restart but not container replacement. Allow time for first use.
+Stop with `docker compose down`; omit `-v` to keep cached weights.
 
-# 2) Frontend
-cd frontend
-npm install
-cd ..
-```
+Angular is built with npm ci and served by Nginx. Nginx proxies /api to the
+backend on port 8000 inside Compose. FastAPI loads each Joblib bundle separately.
+One persistent PyTorch worker starts on demand; image requests are serialized
+to bound GPU memory. D16 remains available if D15 cannot initialize.
 
-Les pages **D15** (images) demandent en plus l'environnement PanDerm décrit dans `backend/services/d15_service.py` (GPU recommandé). **Les modules Fusion et D14 n'en ont pas besoin.**
+### GPU and local demo
 
----
+For NVIDIA Docker with GPU passthrough and a compatible CUDA 13 driver:
 
-## Lancement
+~~~sh
+docker compose -f compose.yaml -f compose.gpu.yaml up --build
+~~~
 
-### Option A — seulement les modules (le plus simple, sans GPU)
+This selects the cu130 build and **requires** CUDA. It does not silently
+switch to CPU. Use the same two -f options with down. The GPU image is large.
 
-- **Windows** : double-cliquer sur `start-modules.bat`.
-- **macOS / Linux** : `./start-modules.sh`.
+The combined local backend needs backend/requirements.txt, including the native
+classifiers; the separate PanDerm environment remains unchanged.
+On the original Windows + WSL laptop, double-click `start-dermaai.bat`
+for the existing environments and local assets, without a Docker build.
+It runs Angular's local development server with a proxy and starts FastAPI
+in WSL. Run npm ci in frontend once if node_modules is absent. Close both
+servers with Ctrl+C. The optional arguments cpu and docker-gpu select Compose.
+The WSL launcher defaults to ~/ml_env, ~/panderm_env and ../PanDerm relative
+to the checkout. Override API_PYTHON, PANDERM_PYTHON or PANDERM_DIR in Linux.
+For automatic CUDA detection with CPU fallback, use
+`PANDERM_DEVICE=auto bash start-wsl.sh` from WSL and npm start in frontend.
+The extractor prefers a visible RTX 5070, then another CUDA device.
+Check the actual device in the prediction response.
 
-Ou à la main, dans deux terminaux :
+### PanDerm assets
 
-```bash
-# terminal 1
-cd backend
-python -m uvicorn main_modules_only:app --port 8000
+Credit: Siyuan Yan and the [PanDerm authors](https://github.com/SiyuanYan1/PanDerm).
+The upstream model and code are for non-commercial academic research with
+attribution under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+Do not publish modified upstream files. Neither asset is bundled in Git.
 
-# terminal 2
-cd frontend
-npx ng serve --open
-```
+Compose attempts to fetch the pinned source and official checkpoint on the
+first D15 prediction, verifies SHA-256 and caches them in the panderm volume.
+The checkpoint is approximately 327 MiB. If Google Drive blocks automation,
+or for offline inference, set PANDERM_STORE=./backend/panderm and
+PANDERM_DOWNLOAD=0 in a root .env (see [.env.example](.env.example)).
+Supply these files unchanged under that directory and recreate the containers:
 
-Puis ouvrir http://localhost:4200 (documentation de l'API : http://localhost:8000/docs).
+- [classification/models/modeling_finetune.py](https://raw.githubusercontent.com/SiyuanYan1/PanDerm/fd7a80748ba7fc3e203fed88f909f4689d0d6f24/classification/models/modeling_finetune.py)
+- [weights/panderm_bb_data6_checkpoint-499.pth](https://drive.google.com/file/d/17J4MjsZu3gdBP6xAQi_NMDVvH65a00HB/view?usp=sharing)
 
-> **Premier lancement** : les 16 modèles de chaque module sont entraînés sur tout le jeu de données (10 à 30 secondes). Ils sont ensuite gardés dans `backend/modules/<id>/.cache/` ; le cache est refait tout seul si la version de scikit-learn change.
+Expected hashes are in [the worker](backend/services/panderm_worker.py).
+Never bypass a mismatch. Existing owners can point PANDERM_STORE at a
+matching checkout instead. No images are sent to the asset providers.
 
-### Option B — application complète (D15 + D16 + modules)
+### API and verification
 
-```bash
-cd backend
-python -m uvicorn main:app --port 8000
-```
-
-et `ng serve` comme ci-dessus. `start-dermaai.bat` (lancement d'origine, avec WSL et PanDerm) fonctionne toujours, mais ses chemins sont écrits en dur pour une seule machine.
-
----
-
-## Les pages
-
-| Page | Ce qu'on y fait |
+| Endpoint | Contract |
 | --- | --- |
-| **Home** | Cartes de tous les jeux de données ; les cartes des modules sont créées automatiquement. |
-| **HAM10000 / Dermatology** | Classification d'une image de lésion (D15) ou d'un patient (D16). |
-| **Kidney · CKD / Kidney stones · D14** | Modules Fusion et D14 : prédiction, comparaison des 16 modèles, données et méthode. |
-| **Research** | Tableaux de résultats de D15 et D16. |
+| GET /api/health | Per-classifier status, device mode and extractor state; not initialized means no live extraction yet |
+| GET /api/modules | Discovered binary datasets and summary metrics |
+| GET /api/modules/{id} and /api/modules/{id}/results | Form, examples and experimental results |
+| POST /api/modules/{id}/predict | JSON features object; returns deployed prediction and model votes |
+| GET /api/d15/schema | Class IDs, options and review threshold |
+| POST /api/d15/predict | Multipart image (JPEG/PNG, ≤10 MiB, ≤20 MP), optional age 0–120, sex and localization |
+| GET /api/d16/schema | Ordered feature names, groups, limits and classes |
+| POST /api/d16/predict | JSON features object: 32 ordinal fields 0–3, binary family history, optional age 0–120 |
 
-Dans **Predict** d'un module : *Load a real row of the dataset* remplit le formulaire avec une vraie ligne (typique malade, typique sain, cas le plus difficile). Un champ laissé vide est remplacé par la médiane de l'entraînement, comme pendant les expériences.
+Predictions include class ID, disease, sorted probabilities and disclaimer.
+D15 adds extractor, device, confidence, threshold and review flag.
+Use the built-in D16 example or run from the repository root:
 
----
+~~~sh
+curl -H "Content-Type: application/json" --data-binary @backend/tests/d16.json http://localhost:4200/api/d16/predict
+~~~
 
-## Protocole expérimental
+In a compatible development environment with backend/requirements-dev.txt,
+run `python -m unittest discover -s tests -v` from backend. Set TEST_BUNDLES=1
+for trusted bundle checks. Set D15_REFERENCE to a local ISIC_0024306.jpg and
+configure PanDerm as above for actual image tests. Without these, the
+corresponding tests skip. Set TEST_MODULES=1 to verify the deployed model and
+all votes for each module example. Importing the API initializes the registry. In frontend run `npm test -- --watch=false`
+and `npm run build`.
 
-Le même protocole est appliqué à **chaque** modèle (code : `backend/modules/ml_kit.py`, réglage complet : `lancer_reglage.py` du rendu) :
+### Troubleshooting
 
-1. **Prétraitement dans un `Pipeline`**, appris sur la partie entraînement de chaque pli seulement : valeurs impossibles → case vide, valeurs extrêmes ramenées aux quantiles 1 % / 99 %, remplissage (médiane, ou valeur la plus fréquente pour les variables 0/1), normalisation Min-Max. Aucune fuite de données.
-2. **Validation croisée imbriquée.** Boucle externe : 5 plis × 2 répétitions (graine 42) = 10 plis de test, qui donnent le score honnête. Boucle interne : `GridSearchCV` à 5 plis dans chaque pli d'entraînement pour choisir les hyperparamètres ; à score égal, on garde le réglage **le plus simple**.
-3. **Les mêmes 10 découpages** pour tous les modèles : les scores sont appariés, condition des tests statistiques.
-4. **Intervalle de confiance à 95 %** avec la **correction de Nadeau–Bengio** (facteur de variance 1/n + 0,25), car les plis partagent des données d'entraînement.
-5. **Tests statistiques** : test de Friedman (tous les modèles sont-ils équivalents ?), puis tests t appariés corrigés de Nadeau–Bengio de chaque modèle contre la régression logistique et contre le meilleur, avec la **correction de Holm** pour les 15 comparaisons.
-6. **Modèle final** : réglage retenu, réentraîné sur toutes les données, utilisé pour la page *Predict*.
+- Port occupied: set DERMAAI_PORT in .env and reopen the corresponding URL.
+- API Limited or HTTP 503: inspect /api/health and `docker compose logs backend`.
+  A reachable API can be degraded; container health checks verify liveness.
+  Verify both trusted Joblib files are present before rebuilding.
+- D15 only: check asset paths, integrity, network access and nvidia-smi
+  inside the target environment. Use the CPU command if CUDA is unavailable.
+- 413 or 422: check image size and exact fields against the schema.
 
-Les 16 modèles : **bagging** (Classical bagging, Random forest, Extra trees, Dagging, Random subspace), **boosting** (Classical boosting, AdaBoost, CatBoost, XGBoost, LightGBM, LogitBoost), **stacking** (Classical, Two-level, Multi-level), **arbre de décision**, et une **régression logistique** de référence.
-
-Reproductibilité : `python tools/build_results.py fusion --tuning <dossier des JSON du réglage>` rejoue les 10 plis de chaque modèle avec le réglage choisi dans chaque pli et **vérifie qu'on retrouve exactement l'accuracy enregistrée** avant d'écrire `results.json`.
-
----
-
-## Résultats des modules Fusion et D14
-
-Accuracy en validation croisée imbriquée (moyenne des 10 plis de test ; entre crochets, l'intervalle à 95 %, plafonné à 100 %).
-
-| | Fusion D12+D13 (400 patients) | D14 (90 lignes) |
-| --- | --- | --- |
-| Meilleur modèle | Two-level stacking : 99,8 % | LightGBM : 85,6 % [76,8 ; 94,3] |
-| Régression logistique (référence) | 99,0 % | 74,4 % |
-| Toujours la classe majoritaire | 62,5 % | 50,0 % |
-| Friedman | χ² = 59,5 ; p = 3·10⁻⁷ | χ² = 48,2 ; p = 2·10⁻⁵ |
-| Un modèle prouvé meilleur que la régression logistique ? | non (p corrigé de Holm = 1,0) | non (p corrigé de Holm = 1,0) |
-
-**Lecture.** Les modèles ne sont pas tous équivalents (Friedman), mais le haut du classement est une égalité statistique : sur Fusion, presque tous dépassent 97 % et la régression logistique fait jeu égal avec les ensembles ; sur D14, 90 lignes ne permettent pas de départager les meilleurs (intervalles de ± 9 points environ). Le détail (matrices de confusion, scores par pli, hyperparamètres) est dans l'onglet *Model comparison* de chaque module.
-
----
-
-## Ajouter sa partie
-
-Chaque membre ajoute son jeu de données comme un **module** : un dossier dans `backend/modules/`. Le backend le découvre au démarrage, le menu et l'accueil se mettent à jour tout seuls.
-
-```text
-backend/modules/mon_jeu/
-├── module.json    # titre, classes, variables du formulaire, modèle déployé
-├── data.csv       # le jeu de travail (variables + colonne cible)
-└── results.json   # résultats des 16 modèles (fabriqué par tools/build_results.py)
-```
-
-Le guide pas à pas, avec le format de `module.json`, est dans **`backend/modules/README_MODULE.md`**. Les modules **Fusion** et **D14** servent de modèles à copier.
-
-Limite actuelle : le module générique gère les **classifications binaires**. D15 (7 classes) et D16 (6 classes) ont leurs propres pages ; les gérer comme modules demanderait d'étendre `registry.py` et la matrice de confusion.
-
----
-
-## Architecture du dépôt
-
-```text
-.
-├── README.md
-├── start-modules.bat / start-modules.sh   # lancement portable (modules seulement)
-├── start-dermaai.bat                      # lancement d'origine (WSL + PanDerm)
-├── tools/
-│   └── build_results.py                   # fabrique results.json d'un module
-├── backend/
-│   ├── main.py                            # serveur complet (D15 + D16 + modules)
-│   ├── main_modules_only.py               # serveur léger (modules seulement)
-│   ├── requirements.txt
-│   ├── services/                          # D15 (images) et D16
-│   ├── artifacts/                         # modèles D15 et D16
-│   └── modules/
-│       ├── registry.py                    # découvre les modules, routes /api/modules
-│       ├── ml_kit.py                      # prétraitement + 16 modèles du groupe
-│       ├── README_MODULE.md               # comment ajouter un module
-│       ├── fusion/   {module.json, data.csv, results.json}
-│       └── d14/      {module.json, data.csv, results.json}
-└── frontend/src/app/
-    ├── pages/module/                      # page générique d'un module (3 onglets)
-    ├── components/module-cards/           # cartes de l'accueil
-    ├── services/modules.ts                # appels API des modules
-    └── pages/{home,d15,d16,research}/     # pages existantes
-```
-
----
-
-## API REST
-
-| Méthode | Route | Rôle |
-| --- | --- | --- |
-| GET | `/api/health` | État de l'API et liste des modules |
-| GET | `/api/modules` | Liste des modules et chiffres clés |
-| GET | `/api/modules/{id}` | Fiche d'un module : formulaire, exemples, notes |
-| GET | `/api/modules/{id}/results` | Comparaison des 16 modèles, statistiques, matrices, importances |
-| POST | `/api/modules/{id}/predict` | Prédiction : avis du modèle déployé et des 16 modèles |
-| GET / POST | `/api/d16/...`, `/api/d15/...` | Pages D16 et D15 (existantes) |
-
----
-
-## Limites connues
-
-- **D14 est minuscule** (90 lignes, dont 13 qui semblent synthétiques et ont été arrondies) : une erreur vaut 5,6 points d'accuracy dans un pli de test, les intervalles sont larges (de ± 9 à ± 15 points selon le modèle) et la plupart des écarts entre modèles ne sont pas significatifs.
-- **Fusion est un jeu facile** : presque tous les modèles dépassent 97 %, le classement du haut est un hasard statistique.
-- Le **modèle final** est entraîné sur toutes les données : les probabilités qu'il affiche ne sont **pas calibrées** et paraissent plus sûres qu'elles ne sont. Les patients d'exemple font partie de l'entraînement.
-- L'importance des variables (permutation) mesure ce dont **le modèle** se sert, pas une cause médicale.
-- Les résultats affichés (`results.json`) ont été calculés avec une version précise de scikit-learn, XGBoost, LightGBM et CatBoost ; le modèle final est réentraîné avec **vos** versions et peut différer très légèrement.
-- Les intervalles de Nadeau–Bengio peuvent dépasser 100 % : l'interface les plafonne.
-- Pas de SHAP ni d'explication par patient (l'importance affichée est globale).
-
----
-
-## Équipe
-
-À compléter : noms des 6 membres et partie de chacun (D12+D13 / D14 : …, D15 : …, D16 : …).
-
-Projet réalisé à l'ESPRIT dans le cadre du module de Machine Learning (encadrant : Fedi Baccar).
+See [model details and migration](docs/model-artifacts.md) and the
+[dataset integration guide](docs/dataset-integration.md) before adding a model.

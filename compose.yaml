@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      PANDERM_DIR: /assets
+      PANDERM_DEVICE: cpu
+      PANDERM_DOWNLOAD: ${PANDERM_DOWNLOAD:-1}
+    volumes:
+      - ${PANDERM_STORE:-panderm}:/assets
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      start_period: 30s
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${DERMAAI_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+volumes:
+  panderm:

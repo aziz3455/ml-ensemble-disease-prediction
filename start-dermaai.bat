@@ -1,16 +1,13 @@
 @echo off
-title DermaAI Launcher
-
-echo Starting DermaAI...
-echo.
-
-start "DermaAI Backend" wsl.exe bash -lc "source ~/ml_env/bin/activate && cd /mnt/c/ML_Projects/DermaAI/backend && python -m uvicorn main:app --port 8000"
-
-start "DermaAI Frontend" cmd /k "cd /d C:\ML_Projects\DermaAI\frontend && ng.cmd serve --open"
-
-echo DermaAI launch commands executed.
-echo Backend:  http://localhost:8000/docs
-echo Frontend: http://localhost:4200
-echo.
-
-pause
+setlocal
+cd /d "%~dp0"
+if /i "%~1"=="cpu" (
+    docker compose up --build
+) else if /i "%~1"=="docker-gpu" (
+    docker compose -f compose.yaml -f compose.gpu.yaml up --build
+) else (
+    start "DermaAI Backend" wsl.exe --cd "%CD%" --exec bash ./start-wsl.sh
+    cd frontend
+    call npm.cmd start -- --open
+)
+if errorlevel 1 pause

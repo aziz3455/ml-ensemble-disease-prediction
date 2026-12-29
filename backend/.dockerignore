@@ -1,0 +1,12 @@
+__pycache__
+**/__pycache__
+*.pyc
+.env*
+.venv
+panderm
+legacy
+*.pth
+**/*.pth
+*.tmp
+artifacts/*.pkl
+**/.cache

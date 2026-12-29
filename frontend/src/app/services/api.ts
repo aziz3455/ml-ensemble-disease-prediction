@@ -72,7 +72,7 @@ export class ApiService {
 
   private http = inject(HttpClient);
 
-  private readonly baseUrl = 'http://localhost:8000/api';
+  private readonly baseUrl = '/api';
 
   getHealth() {
     return this.http.get<HealthResponse>(

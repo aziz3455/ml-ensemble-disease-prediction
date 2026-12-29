@@ -1,23 +1,31 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { ApiService } from './services/api';
+import { ModulesService } from './services/modules';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
-  });
+  for (const [status, label] of [['healthy', 'Online'], ['degraded', 'Limited']]) {
+    it('shows ' + label + ' and retains both dataset links', async () => {
+      await TestBed.configureTestingModule({
+        imports: [App],
+        providers: [
+          provideRouter([]),
+          { provide: ModulesService, useValue: { list: () => of([
+            { id: 'fusion', nav_group: 'Kidney', nav_label: 'Fusion' },
+            { id: 'd5', nav_group: 'Liver', nav_label: 'D5' },
+          ]) } },
+          { provide: ApiService, useValue: { getHealth: () => of({ status }) } },
+        ],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('.api-status')?.textContent).toContain(label);
+      for (const path of ['/d15', '/d16', '/module/fusion', '/module/d5']) {
+        expect(el.querySelector('a[href="' + path + '"]')).toBeTruthy();
+      }
+    });
+  }
 });
