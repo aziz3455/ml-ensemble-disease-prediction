@@ -2,13 +2,14 @@
 
 ## DermaAI — ensemble learning research prototype
 
-Angular 21 and FastAPI expose five disease groups. Each dataset has its own prediction pipeline.
+Angular 21 and FastAPI expose six disease groups. Each dataset has its own prediction pipeline.
 
 | Menu | Pages | Inference |
 | --- | --- | --- |
 | Skin | D15 HAM10000, D16 UCI Dermatology | Frozen PanDerm + Bagged ELM, Extra Trees (Joblib) |
 | Heart | D1 combined cohorts, D2 Cleveland | Logistic regression and classic stacking (Joblib), 12-model notebook benchmark |
 | Heart | D4 Heart failure follow-up mortality | Logistic regression, CatBoost, TabPFN 3.5 and SLSQP |
+| Diabetes | D8 early symptoms, D9 Pima, D10 questionnaire | Random Forest with Extra Trees (D8) or logistic regression (D9/D10); 18-model notebook benchmarks |
 | Eye | D11 Diabetic retinopathy | Same model families, retinal measurements only |
 | Kidney | Fusion D12+D13, D14 | Shared module registry, 16 models each |
 | Liver | D5 BUPA, D6 ILPD, D7 HCC/ICC | Shared module registry, 19 models each |
@@ -47,6 +48,18 @@ Angular is built with npm ci and served by Nginx. Nginx proxies /api to the
 backend on port 8000 inside Compose. FastAPI loads each Joblib bundle separately.
 One persistent PyTorch worker starts on demand; image requests are serialized
 to bound GPU memory. D16 remains available if D15 cannot initialize.
+
+### Diabetes (D8, D9 and D10)
+
+The two live models per dataset use the first of five stratified folds as a test set.
+The main cutoff is 0.50. The alternative targets 85% recall using training-only
+out-of-fold scores, not the test labels. D10 excludes RegularMedicine and keeps
+matching input profiles in the same fold. The original 18-model tables are
+separate notebook averages over 15 folds, including medication for D10.
+
+The saved pipelines work without retraining. To regenerate them from the included
+clean CSVs, run `docker compose run --rm --no-deps -v ./backend:/app backend python -B train_diabetes.py`
+and rebuild the backend.
 
 ### Heart disease (D1 and D2)
 

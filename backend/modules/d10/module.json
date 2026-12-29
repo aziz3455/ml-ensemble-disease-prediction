@@ -1,0 +1,348 @@
+{
+  "id": "d10",
+  "title": "Diabetes questionnaire",
+  "subtitle": "D10 · 16 inputs",
+  "nav_label": "D10 · 2019 survey",
+  "nav_group": "Diabetes",
+  "eyebrow": "DIABETES · D10",
+  "dataset_name": "D10 · 2019 survey",
+  "description": "Compare logistic regression and Random Forest on lifestyle and health history. Live models exclude regular medication use.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "Diabetes absent"
+    },
+    {
+      "id": 1,
+      "name": "Diabetes present"
+    }
+  ],
+  "deployed_model": "Logistic regression",
+  "builder": {
+    "type": "diabetes"
+  },
+  "min_filled": 13,
+  "examples_held_out": true,
+  "features": [
+    {
+      "name": "Age",
+      "label": "Age group",
+      "group": "Profile",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Under 40",
+          "value": 0
+        },
+        {
+          "label": "40–49",
+          "value": 1
+        },
+        {
+          "label": "50–59",
+          "value": 2
+        },
+        {
+          "label": "60 or older",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "Gender",
+      "label": "Gender",
+      "group": "Profile",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Female",
+          "value": 0
+        },
+        {
+          "label": "Male",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Family_Diabetes",
+      "label": "Family history of diabetes",
+      "group": "Health history",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "highBP",
+      "label": "High blood pressure",
+      "group": "Health history",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "PhysicallyActive",
+      "label": "Physical activity",
+      "group": "Lifestyle",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "None",
+          "value": 0
+        },
+        {
+          "label": "Under 30 min",
+          "value": 1
+        },
+        {
+          "label": "Over 30 min but under 1 hour",
+          "value": 2
+        },
+        {
+          "label": "1 hour or more",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "BMI",
+      "label": "Body mass index",
+      "group": "Profile",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 120,
+      "unit": "kg/m²",
+      "step": 0.1,
+      "help": ""
+    },
+    {
+      "name": "Smoking",
+      "label": "Smoking",
+      "group": "Lifestyle",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Alcohol",
+      "label": "Alcohol use",
+      "group": "Lifestyle",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Sleep",
+      "label": "Sleep",
+      "group": "Lifestyle",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "max": 24,
+      "unit": "hours",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "SoundSleep",
+      "label": "Sound sleep",
+      "group": "Lifestyle",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "max": 24,
+      "unit": "hours",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "JunkFood",
+      "label": "Junk food",
+      "group": "Lifestyle",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Occasionally",
+          "value": 0
+        },
+        {
+          "label": "Often",
+          "value": 1
+        },
+        {
+          "label": "Very often",
+          "value": 2
+        },
+        {
+          "label": "Always",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "Stress",
+      "label": "Stress",
+      "group": "Lifestyle",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Not at all",
+          "value": 0
+        },
+        {
+          "label": "Sometimes",
+          "value": 1
+        },
+        {
+          "label": "Very often",
+          "value": 2
+        },
+        {
+          "label": "Always",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "name": "BPLevel",
+      "label": "Blood pressure level",
+      "group": "Health history",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Low",
+          "value": 0
+        },
+        {
+          "label": "Normal",
+          "value": 1
+        },
+        {
+          "label": "High",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "Pregancies",
+      "label": "Pregnancies",
+      "group": "Health history",
+      "type": "number",
+      "required": false,
+      "min": 0,
+      "max": 30,
+      "unit": "",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "Pdiabetes",
+      "label": "Prediabetes",
+      "group": "Health history",
+      "type": "choice",
+      "required": false,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "UriationFreq",
+      "label": "Urination frequency",
+      "group": "Health history",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Not much",
+          "value": 0
+        },
+        {
+          "label": "Quite often",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "data_notes": [
+    "Medication use may follow diagnosis. The original benchmark includes it; live models omit it and keep identical input profiles together across splits.",
+    "The live test split is drawn from the same dataset used in the notebook, not an independent cohort."
+  ],
+  "sources": [
+    "Notebook_pas_a_pas_D8_D9_D10.ipynb · sections 7 and 14",
+    "D10_diabetes_2019_clean.csv"
+  ]
+}

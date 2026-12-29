@@ -1,0 +1,513 @@
+{
+  "module": "d8",
+  "deployed_model": "Random Forest",
+  "dataset": {
+    "n": 251,
+    "positives": 173,
+    "majority_baseline": 0.6892430278884463,
+    "missing_cells": 0,
+    "missing_by_feature": {}
+  },
+  "examples": [
+    {
+      "title": "Test row 169",
+      "row": 169,
+      "true_class": 0,
+      "note": "Examples cover correct and incorrect predictions at 0.50.",
+      "held_out_probability": 0.12,
+      "values": {
+        "Age": 28,
+        "Gender": 1,
+        "Polyuria": 0,
+        "Polydipsia": 0,
+        "sudden weight loss": 1,
+        "weakness": 0,
+        "Polyphagia": 0,
+        "Genital thrush": 0,
+        "visual blurring": 0,
+        "Itching": 0,
+        "Irritability": 0,
+        "delayed healing": 0,
+        "partial paresis": 0,
+        "muscle stiffness": 0,
+        "Alopecia": 0,
+        "Obesity": 0
+      }
+    },
+    {
+      "title": "Test row 8",
+      "row": 8,
+      "true_class": 1,
+      "note": "Examples cover correct and incorrect predictions at 0.50.",
+      "held_out_probability": 0.9766666666666667,
+      "values": {
+        "Age": 66,
+        "Gender": 1,
+        "Polyuria": 1,
+        "Polydipsia": 1,
+        "sudden weight loss": 1,
+        "weakness": 1,
+        "Polyphagia": 0,
+        "Genital thrush": 0,
+        "visual blurring": 1,
+        "Itching": 1,
+        "Irritability": 1,
+        "delayed healing": 0,
+        "partial paresis": 1,
+        "muscle stiffness": 1,
+        "Alopecia": 0,
+        "Obesity": 0
+      }
+    },
+    {
+      "title": "Test row 173",
+      "row": 173,
+      "true_class": 0,
+      "note": "Examples cover correct and incorrect predictions at 0.50.",
+      "held_out_probability": 0.6633333333333333,
+      "values": {
+        "Age": 67,
+        "Gender": 1,
+        "Polyuria": 1,
+        "Polydipsia": 0,
+        "sudden weight loss": 0,
+        "weakness": 1,
+        "Polyphagia": 1,
+        "Genital thrush": 0,
+        "visual blurring": 1,
+        "Itching": 1,
+        "Irritability": 1,
+        "delayed healing": 1,
+        "partial paresis": 0,
+        "muscle stiffness": 1,
+        "Alopecia": 1,
+        "Obesity": 1
+      }
+    },
+    {
+      "title": "Test row 33",
+      "row": 33,
+      "true_class": 1,
+      "note": "Examples cover correct and incorrect predictions at 0.50.",
+      "held_out_probability": 0.10666666666666667,
+      "values": {
+        "Age": 37,
+        "Gender": 1,
+        "Polyuria": 0,
+        "Polydipsia": 0,
+        "sudden weight loss": 0,
+        "weakness": 1,
+        "Polyphagia": 0,
+        "Genital thrush": 0,
+        "visual blurring": 0,
+        "Itching": 0,
+        "Irritability": 0,
+        "delayed healing": 1,
+        "partial paresis": 0,
+        "muscle stiffness": 0,
+        "Alopecia": 1,
+        "Obesity": 0
+      }
+    }
+  ],
+  "protocol": {
+    "outer": "First of five stratified folds: 200 train / 51 test (seed 42)",
+    "inner": "Five training folds for the alternative cutoff. Identical profiles stay together",
+    "preprocessing": "Median imputation and standardization fitted on training rows only",
+    "ci": "Not estimated for the live split",
+    "positive_class": "Diabetes present"
+  },
+  "models": [
+    {
+      "name": "Random Forest",
+      "family": "bagging",
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.9215686274509803,
+        "precision": 0.918918918918919,
+        "recall": 0.9714285714285714,
+        "f1": 0.9444444444444444,
+        "auc": 0.9571428571428571,
+        "confusion": [
+          [
+            13,
+            3
+          ],
+          [
+            1,
+            34
+          ]
+        ]
+      },
+      "roc": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.02857142857142857
+        ],
+        [
+          0.0,
+          0.11428571428571428
+        ],
+        [
+          0.0,
+          0.14285714285714285
+        ],
+        [
+          0.0,
+          0.2
+        ],
+        [
+          0.0,
+          0.2571428571428571
+        ],
+        [
+          0.0,
+          0.4
+        ],
+        [
+          0.0,
+          0.45714285714285713
+        ],
+        [
+          0.0,
+          0.4857142857142857
+        ],
+        [
+          0.0,
+          0.5428571428571428
+        ],
+        [
+          0.0,
+          0.6571428571428571
+        ],
+        [
+          0.0625,
+          0.6571428571428571
+        ],
+        [
+          0.0625,
+          0.9142857142857143
+        ],
+        [
+          0.1875,
+          0.9142857142857143
+        ],
+        [
+          0.1875,
+          0.9714285714285714
+        ],
+        [
+          0.5625,
+          0.9714285714285714
+        ],
+        [
+          0.5625,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "screening": {
+        "threshold": 0.7266666666666667,
+        "accuracy": 0.8823529411764706,
+        "precision": 0.967741935483871,
+        "recall": 0.8571428571428571,
+        "f1": 0.9090909090909091,
+        "auc": 0.9571428571428571,
+        "confusion": [
+          [
+            15,
+            1
+          ],
+          [
+            5,
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Extra Trees",
+      "family": "bagging",
+      "test": {
+        "threshold": 0.5,
+        "accuracy": 0.9019607843137255,
+        "precision": 0.8947368421052632,
+        "recall": 0.9714285714285714,
+        "f1": 0.9315068493150684,
+        "auc": 0.9732142857142857,
+        "confusion": [
+          [
+            12,
+            4
+          ],
+          [
+            1,
+            34
+          ]
+        ]
+      },
+      "roc": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.08571428571428572
+        ],
+        [
+          0.0,
+          0.2
+        ],
+        [
+          0.0,
+          0.2571428571428571
+        ],
+        [
+          0.0,
+          0.3142857142857143
+        ],
+        [
+          0.0,
+          0.42857142857142855
+        ],
+        [
+          0.0,
+          0.45714285714285713
+        ],
+        [
+          0.0,
+          0.5142857142857142
+        ],
+        [
+          0.0,
+          0.5428571428571428
+        ],
+        [
+          0.0,
+          0.6571428571428571
+        ],
+        [
+          0.0,
+          0.7714285714285715
+        ],
+        [
+          0.0625,
+          0.7714285714285715
+        ],
+        [
+          0.0625,
+          0.8
+        ],
+        [
+          0.0625,
+          0.8571428571428571
+        ],
+        [
+          0.0625,
+          0.9428571428571428
+        ],
+        [
+          0.125,
+          0.9428571428571428
+        ],
+        [
+          0.125,
+          0.9714285714285714
+        ],
+        [
+          0.4375,
+          0.9714285714285714
+        ],
+        [
+          0.4375,
+          1.0
+        ],
+        [
+          0.75,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "holdout": {
+    "benchmark": [
+      {
+        "name": "ExtraTrees",
+        "family": "Paper",
+        "accuracy": 0.923,
+        "precision": 0.944,
+        "recall": 0.946,
+        "f1": 0.944,
+        "auc": 0.977
+      },
+      {
+        "name": "RandomForest",
+        "family": "Paper",
+        "accuracy": 0.928,
+        "precision": 0.948,
+        "recall": 0.95,
+        "f1": 0.948,
+        "auc": 0.972
+      },
+      {
+        "name": "RandomSubspace",
+        "family": "Paper",
+        "accuracy": 0.915,
+        "precision": 0.927,
+        "recall": 0.956,
+        "f1": 0.94,
+        "auc": 0.971
+      },
+      {
+        "name": "StackingML",
+        "family": "Paper",
+        "accuracy": 0.912,
+        "precision": 0.929,
+        "recall": 0.948,
+        "f1": 0.937,
+        "auc": 0.97
+      },
+      {
+        "name": "Stacking",
+        "family": "Paper",
+        "accuracy": 0.909,
+        "precision": 0.927,
+        "recall": 0.944,
+        "f1": 0.935,
+        "auc": 0.969
+      },
+      {
+        "name": "EBM",
+        "family": "Added",
+        "accuracy": 0.914,
+        "precision": 0.942,
+        "recall": 0.935,
+        "f1": 0.937,
+        "auc": 0.969
+      },
+      {
+        "name": "CatBoost",
+        "family": "Paper",
+        "accuracy": 0.908,
+        "precision": 0.944,
+        "recall": 0.923,
+        "f1": 0.933,
+        "auc": 0.969
+      },
+      {
+        "name": "Stacking2L",
+        "family": "Paper",
+        "accuracy": 0.914,
+        "precision": 0.937,
+        "recall": 0.94,
+        "f1": 0.938,
+        "auc": 0.968
+      },
+      {
+        "name": "XGBoost",
+        "family": "Paper",
+        "accuracy": 0.904,
+        "precision": 0.936,
+        "recall": 0.927,
+        "f1": 0.93,
+        "auc": 0.957
+      },
+      {
+        "name": "GradBoost",
+        "family": "Paper",
+        "accuracy": 0.897,
+        "precision": 0.933,
+        "recall": 0.919,
+        "f1": 0.924,
+        "auc": 0.953
+      },
+      {
+        "name": "LightGBM",
+        "family": "Paper",
+        "accuracy": 0.895,
+        "precision": 0.926,
+        "recall": 0.925,
+        "f1": 0.924,
+        "auc": 0.951
+      },
+      {
+        "name": "Dagging",
+        "family": "Paper",
+        "accuracy": 0.846,
+        "precision": 0.848,
+        "recall": 0.954,
+        "f1": 0.896,
+        "auc": 0.948
+      },
+      {
+        "name": "Bagging",
+        "family": "Paper",
+        "accuracy": 0.907,
+        "precision": 0.946,
+        "recall": 0.919,
+        "f1": 0.931,
+        "auc": 0.945
+      },
+      {
+        "name": "LogReg",
+        "family": "Added",
+        "accuracy": 0.862,
+        "precision": 0.902,
+        "recall": 0.902,
+        "f1": 0.9,
+        "auc": 0.944
+      },
+      {
+        "name": "EasyEnsemble",
+        "family": "Added",
+        "accuracy": 0.851,
+        "precision": 0.941,
+        "recall": 0.839,
+        "f1": 0.885,
+        "auc": 0.943
+      },
+      {
+        "name": "AdaBoost",
+        "family": "Paper",
+        "accuracy": 0.863,
+        "precision": 0.902,
+        "recall": 0.904,
+        "f1": 0.901,
+        "auc": 0.936
+      },
+      {
+        "name": "LogitBoost",
+        "family": "Paper",
+        "accuracy": 0.839,
+        "precision": 0.894,
+        "recall": 0.875,
+        "f1": 0.883,
+        "auc": 0.925
+      },
+      {
+        "name": "DecisionTree",
+        "family": "Paper",
+        "accuracy": 0.865,
+        "precision": 0.916,
+        "recall": 0.888,
+        "f1": 0.901,
+        "auc": 0.85
+      }
+    ],
+    "benchmark_note": "Notebook means over 5 folds repeated 3 times, ranked by ROC-AUC. These are not live test scores.",
+    "test_n": 51,
+    "threshold_goal": "85% recall on training folds"
+  }
+}

@@ -36,6 +36,9 @@ export class App implements OnInit {
       if (!g) { g = { name, items: [] }; out.push(g); }
       g.items.push(m);
     }
+    for (const group of out) {
+      group.items.sort((a, b) => a.nav_label.localeCompare(b.nav_label, 'en', { numeric: true }));
+    }
     return out;
   });
 

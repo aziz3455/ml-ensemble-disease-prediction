@@ -1,0 +1,132 @@
+{
+  "id": "d9",
+  "title": "Pima diabetes",
+  "subtitle": "D9 · 8 inputs",
+  "nav_label": "D9 · Pima",
+  "nav_group": "Diabetes",
+  "eyebrow": "DIABETES · D9",
+  "dataset_name": "D9 · Pima",
+  "description": "Compare logistic regression and Random Forest on the Pima cohort. Leave unknown measurements blank.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "Diabetes absent"
+    },
+    {
+      "id": 1,
+      "name": "Diabetes present"
+    }
+  ],
+  "deployed_model": "Logistic regression",
+  "builder": {
+    "type": "diabetes"
+  },
+  "min_filled": 3,
+  "examples_held_out": true,
+  "features": [
+    {
+      "name": "Pregnancies",
+      "label": "Pregnancies",
+      "group": "Profile",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "max": 30,
+      "unit": "",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "Glucose",
+      "label": "2-hour glucose",
+      "group": "Measurements",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 1000,
+      "unit": "mg/dL",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "BloodPressure",
+      "label": "Diastolic blood pressure",
+      "group": "Measurements",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 250,
+      "unit": "mmHg",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "SkinThickness",
+      "label": "Triceps skinfold",
+      "group": "Measurements",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 150,
+      "unit": "mm",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "Insulin",
+      "label": "2-hour serum insulin",
+      "group": "Measurements",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 2000,
+      "unit": "µU/mL",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "BMI",
+      "label": "Body mass index",
+      "group": "Measurements",
+      "type": "number",
+      "required": false,
+      "min": 1,
+      "max": 120,
+      "unit": "kg/m²",
+      "step": 0.1,
+      "help": ""
+    },
+    {
+      "name": "DiabetesPedigreeFunction",
+      "label": "Diabetes pedigree function",
+      "group": "Profile",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "max": 10,
+      "unit": "",
+      "step": 0.001,
+      "help": ""
+    },
+    {
+      "name": "Age",
+      "label": "Age",
+      "group": "Profile",
+      "type": "number",
+      "required": true,
+      "min": 21,
+      "max": 120,
+      "unit": "years",
+      "step": 1,
+      "help": ""
+    }
+  ],
+  "data_notes": [
+    "Zeros in glucose, blood pressure, skin thickness, insulin and BMI were marked as missing before training.",
+    "The live test split is drawn from the same dataset used in the notebook, not an independent cohort."
+  ],
+  "sources": [
+    "Notebook_pas_a_pas_D8_D9_D10.ipynb · sections 7 and 14",
+    "D09_pima_diabetes_clean.csv"
+  ]
+}

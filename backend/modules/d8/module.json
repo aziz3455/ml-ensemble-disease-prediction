@@ -1,0 +1,333 @@
+{
+  "id": "d8",
+  "title": "Early-stage diabetes",
+  "subtitle": "D8 · 16 inputs",
+  "nav_label": "D8 · Symptoms",
+  "nav_group": "Diabetes",
+  "eyebrow": "DIABETES · D8",
+  "dataset_name": "D8 · Symptoms",
+  "description": "Compare Random Forest and Extra Trees using age, gender and 14 reported symptoms.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "Diabetes absent"
+    },
+    {
+      "id": 1,
+      "name": "Diabetes present"
+    }
+  ],
+  "deployed_model": "Random Forest",
+  "builder": {
+    "type": "diabetes"
+  },
+  "min_filled": 16,
+  "examples_held_out": true,
+  "features": [
+    {
+      "name": "Age",
+      "label": "Age",
+      "group": "Profile",
+      "type": "number",
+      "required": true,
+      "min": 1,
+      "max": 120,
+      "unit": "years",
+      "step": 1,
+      "help": ""
+    },
+    {
+      "name": "Gender",
+      "label": "Gender",
+      "group": "Profile",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "Female",
+          "value": 0
+        },
+        {
+          "label": "Male",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Polyuria",
+      "label": "Excessive urination",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Polydipsia",
+      "label": "Excessive thirst",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "sudden weight loss",
+      "label": "Sudden weight loss",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "weakness",
+      "label": "Weakness",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Polyphagia",
+      "label": "Increased appetite",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Genital thrush",
+      "label": "Genital thrush",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "visual blurring",
+      "label": "Blurred vision",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Itching",
+      "label": "Itching",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Irritability",
+      "label": "Irritability",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "delayed healing",
+      "label": "Slow healing",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "partial paresis",
+      "label": "Partial muscle weakness",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "muscle stiffness",
+      "label": "Muscle stiffness",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Alopecia",
+      "label": "Hair loss",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Obesity",
+      "label": "Obesity",
+      "group": "Signs and symptoms",
+      "type": "choice",
+      "required": true,
+      "unit": "",
+      "help": "",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "data_notes": [
+    "520 records reduced to 251 after removing duplicate rows.",
+    "The live test split is drawn from the same dataset used in the notebook, not an independent cohort."
+  ],
+  "sources": [
+    "Notebook_pas_a_pas_D8_D9_D10.ipynb · sections 7 and 14",
+    "D08_early_stage_diabetes_clean.csv"
+  ]
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "name": "ExtraTrees",
+    "family": "Paper",
+    "accuracy": 0.923,
+    "precision": 0.944,
+    "recall": 0.946,
+    "f1": 0.944,
+    "auc": 0.977
+  },
+  {
+    "name": "RandomForest",
+    "family": "Paper",
+    "accuracy": 0.928,
+    "precision": 0.948,
+    "recall": 0.95,
+    "f1": 0.948,
+    "auc": 0.972
+  },
+  {
+    "name": "RandomSubspace",
+    "family": "Paper",
+    "accuracy": 0.915,
+    "precision": 0.927,
+    "recall": 0.956,
+    "f1": 0.94,
+    "auc": 0.971
+  },
+  {
+    "name": "StackingML",
+    "family": "Paper",
+    "accuracy": 0.912,
+    "precision": 0.929,
+    "recall": 0.948,
+    "f1": 0.937,
+    "auc": 0.97
+  },
+  {
+    "name": "Stacking",
+    "family": "Paper",
+    "accuracy": 0.909,
+    "precision": 0.927,
+    "recall": 0.944,
+    "f1": 0.935,
+    "auc": 0.969
+  },
+  {
+    "name": "EBM",
+    "family": "Added",
+    "accuracy": 0.914,
+    "precision": 0.942,
+    "recall": 0.935,
+    "f1": 0.937,
+    "auc": 0.969
+  },
+  {
+    "name": "CatBoost",
+    "family": "Paper",
+    "accuracy": 0.908,
+    "precision": 0.944,
+    "recall": 0.923,
+    "f1": 0.933,
+    "auc": 0.969
+  },
+  {
+    "name": "Stacking2L",
+    "family": "Paper",
+    "accuracy": 0.914,
+    "precision": 0.937,
+    "recall": 0.94,
+    "f1": 0.938,
+    "auc": 0.968
+  },
+  {
+    "name": "XGBoost",
+    "family": "Paper",
+    "accuracy": 0.904,
+    "precision": 0.936,
+    "recall": 0.927,
+    "f1": 0.93,
+    "auc": 0.957
+  },
+  {
+    "name": "GradBoost",
+    "family": "Paper",
+    "accuracy": 0.897,
+    "precision": 0.933,
+    "recall": 0.919,
+    "f1": 0.924,
+    "auc": 0.953
+  },
+  {
+    "name": "LightGBM",
+    "family": "Paper",
+    "accuracy": 0.895,
+    "precision": 0.926,
+    "recall": 0.925,
+    "f1": 0.924,
+    "auc": 0.951
+  },
+  {
+    "name": "Dagging",
+    "family": "Paper",
+    "accuracy": 0.846,
+    "precision": 0.848,
+    "recall": 0.954,
+    "f1": 0.896,
+    "auc": 0.948
+  },
+  {
+    "name": "Bagging",
+    "family": "Paper",
+    "accuracy": 0.907,
+    "precision": 0.946,
+    "recall": 0.919,
+    "f1": 0.931,
+    "auc": 0.945
+  },
+  {
+    "name": "LogReg",
+    "family": "Added",
+    "accuracy": 0.862,
+    "precision": 0.902,
+    "recall": 0.902,
+    "f1": 0.9,
+    "auc": 0.944
+  },
+  {
+    "name": "EasyEnsemble",
+    "family": "Added",
+    "accuracy": 0.851,
+    "precision": 0.941,
+    "recall": 0.839,
+    "f1": 0.885,
+    "auc": 0.943
+  },
+  {
+    "name": "AdaBoost",
+    "family": "Paper",
+    "accuracy": 0.863,
+    "precision": 0.902,
+    "recall": 0.904,
+    "f1": 0.901,
+    "auc": 0.936
+  },
+  {
+    "name": "LogitBoost",
+    "family": "Paper",
+    "accuracy": 0.839,
+    "precision": 0.894,
+    "recall": 0.875,
+    "f1": 0.883,
+    "auc": 0.925
+  },
+  {
+    "name": "DecisionTree",
+    "family": "Paper",
+    "accuracy": 0.865,
+    "precision": 0.916,
+    "recall": 0.888,
+    "f1": 0.901,
+    "auc": 0.85
+  }
+]

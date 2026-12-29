@@ -6,6 +6,9 @@
       {{ weights['Logistic regression'] * 100 | number:'1.1-1' }}%, CatBoost
       {{ weights['CatBoost'] * 100 | number:'1.1-1' }}%, TabPFN {{ weights['TabPFN'] * 100 | number:'1.1-1' }}%.
       The highlighted cutoff targets {{ data.holdout.threshold_goal }}. These are test results, not clinical thresholds.</p>
+  } @else if (data.holdout.threshold_goal) {
+    <p>The main prediction uses 0.50. The highlighted cutoff targets {{ data.holdout.threshold_goal }}
+      for {{ data.deployed_model }}. Test recall may differ.</p>
   } @else {
   <p>Both models use a 0.50 cutoff. The highlighted row shows the alternative logistic
     regression cutoff selected by F2 on training folds. It is not clinically validated.</p>
@@ -60,9 +63,13 @@
 </div>
 @if (data.holdout.benchmark.length) {
 <article>
-  <h2>Notebook benchmark · 12 models</h2>
+  <h2>Notebook benchmark · {{ data.holdout.benchmark.length }} models</h2>
+  @if (data.holdout.benchmark_note; as note) {
+    <p>{{ note }}</p>
+  } @else {
   <p>Original test results, ranked by F1. The notebook used this split to compare models,
     so it is not an independent final evaluation. D2 overlaps with D1.</p>
+  }
   <div class="scroll">
     <table>
       <thead><tr><th>Model</th><th>Family</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr></thead>

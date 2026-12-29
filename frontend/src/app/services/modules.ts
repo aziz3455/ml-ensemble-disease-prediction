@@ -132,6 +132,7 @@ export interface HoldoutModel {
 }
 
 export interface HoldoutReport {
+  benchmark_note?: string;
   weights?: Record<string, number>;
   threshold_goal?: string;
   test_n: number;

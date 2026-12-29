@@ -74,7 +74,7 @@ class Module:
 
     def _load_or_train(self) -> dict[str, Any]:
         kind = self.meta.get("builder", {}).get("type")
-        if kind in ("heart", "study"):
+        if kind in ("heart", "study", "diabetes"):
             saved = joblib.load(self.folder / f"{kind}.joblib")
             if saved["version"] != sklearn.__version__:
                 raise RuntimeError("Rebuild the saved pipelines with the pinned sklearn version")
