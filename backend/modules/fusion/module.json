@@ -1,0 +1,466 @@
+{
+ "id": "fusion",
+ "title": "Chronic kidney disease",
+ "subtitle": "D12 + D13 merged",
+ "eyebrow": "KIDNEY · CLINICAL TESTS",
+ "dataset_name": "D12 + D13 (CKD, merged)",
+ "description": "Prediction of chronic kidney disease (CKD) from 24 clinical and laboratory measurements. D12 (UCI Chronic Kidney Disease) and D13 describe the same patients, so they were merged: D12's empty cells were filled with D13's twin columns, giving 400 patients (250 with CKD, 150 without).",
+ "target": "classification",
+ "classes": [
+  {
+   "id": 0,
+   "name": "No chronic kidney disease"
+  },
+  {
+   "id": 1,
+   "name": "Chronic kidney disease"
+  }
+ ],
+ "deployed_model": "Two-level stacking",
+ "min_filled": 8,
+ "data_notes": [
+  "400 patients, 24 variables, 206 empty cells (kept empty, filled inside each training fold only).",
+  "Always answering \"disease\" would already be right 62.5 % of the time: this is the baseline to beat.",
+  "Nearly all models score above 97 %: the dataset is easy, so differences between models are small."
+ ],
+ "sources": [
+  "UCI Machine Learning Repository: Chronic Kidney Disease (D12)",
+  "D13: second copy of the same patients (Kaggle), used to fill empty cells",
+  "Mahajan, Uddin et al. (2024), Health and Technology 14:597-613"
+ ],
+ "examples_text": {
+  "positive": "Typical patient with chronic kidney disease",
+  "negative": "Typical patient without chronic kidney disease"
+ },
+ "features": [
+  {
+   "name": "age",
+   "label": "Age",
+   "group": "Patient",
+   "type": "number",
+   "unit": "years",
+   "min": 1,
+   "max": 120,
+   "step": 1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "bp",
+   "label": "Blood pressure (diastolic)",
+   "group": "Patient",
+   "type": "number",
+   "unit": "mm Hg",
+   "min": 20,
+   "max": 250,
+   "step": 1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "sg",
+   "label": "Urine specific gravity",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 1.005,
+     "label": "1.005"
+    },
+    {
+     "value": 1.01,
+     "label": "1.010"
+    },
+    {
+     "value": 1.015,
+     "label": "1.015"
+    },
+    {
+     "value": 1.02,
+     "label": "1.020"
+    },
+    {
+     "value": 1.025,
+     "label": "1.025"
+    }
+   ],
+   "help": "Density of the urine, measured on a strip (low = diluted urine).",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "al",
+   "label": "Albumin in urine",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "0"
+    },
+    {
+     "value": 1,
+     "label": "1"
+    },
+    {
+     "value": 2,
+     "label": "2"
+    },
+    {
+     "value": 3,
+     "label": "3"
+    },
+    {
+     "value": 4,
+     "label": "4"
+    },
+    {
+     "value": 5,
+     "label": "5"
+    }
+   ],
+   "help": "Dipstick scale 0 to 5. Protein leaking into the urine is a classic kidney warning sign.",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "su",
+   "label": "Sugar in urine",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "0"
+    },
+    {
+     "value": 1,
+     "label": "1"
+    },
+    {
+     "value": 2,
+     "label": "2"
+    },
+    {
+     "value": 3,
+     "label": "3"
+    },
+    {
+     "value": 4,
+     "label": "4"
+    },
+    {
+     "value": 5,
+     "label": "5"
+    }
+   ],
+   "help": "Dipstick scale 0 to 5.",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "rbc",
+   "label": "Red blood cells in urine",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "Normal"
+    },
+    {
+     "value": 1,
+     "label": "Abnormal"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "pc",
+   "label": "Pus cells in urine",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "Normal"
+    },
+    {
+     "value": 1,
+     "label": "Abnormal"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "pcc",
+   "label": "Pus cell clumps",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "Not present"
+    },
+    {
+     "value": 1,
+     "label": "Present"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "ba",
+   "label": "Bacteria in urine",
+   "group": "Urine tests",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "Not present"
+    },
+    {
+     "value": 1,
+     "label": "Present"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "bgr",
+   "label": "Blood glucose (random)",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "mg/dL",
+   "min": 20,
+   "max": 600,
+   "step": 1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "bu",
+   "label": "Blood urea",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "mg/dL",
+   "min": 1,
+   "max": 400,
+   "step": 0.1,
+   "help": "Waste product normally filtered by the kidneys.",
+   "required": false
+  },
+  {
+   "name": "sc",
+   "label": "Serum creatinine",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "mg/dL",
+   "min": 0.2,
+   "max": 80,
+   "step": 0.1,
+   "help": "Waste product normally filtered by the kidneys; high = kidneys filter badly.",
+   "required": false
+  },
+  {
+   "name": "sod",
+   "label": "Sodium",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "mEq/L",
+   "min": 100,
+   "max": 180,
+   "step": 0.1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "pot",
+   "label": "Potassium",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "mEq/L",
+   "min": 1.5,
+   "max": 10,
+   "step": 0.1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "hemo",
+   "label": "Hemoglobin",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "g/dL",
+   "min": 3,
+   "max": 18,
+   "step": 0.1,
+   "help": "Low hemoglobin (anemia) is frequent in kidney disease.",
+   "required": false
+  },
+  {
+   "name": "pcv",
+   "label": "Packed cell volume",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "%",
+   "min": 9,
+   "max": 55,
+   "step": 1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "wc",
+   "label": "White blood cell count",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "cells/cumm",
+   "min": 2000,
+   "max": 27000,
+   "step": 100,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "rc",
+   "label": "Red blood cell count",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "millions/cmm",
+   "min": 2,
+   "max": 8,
+   "step": 0.1,
+   "help": "",
+   "required": false
+  },
+  {
+   "name": "htn",
+   "label": "Hypertension",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "No"
+    },
+    {
+     "value": 1,
+     "label": "Yes"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "dm",
+   "label": "Diabetes mellitus",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "No"
+    },
+    {
+     "value": 1,
+     "label": "Yes"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "cad",
+   "label": "Coronary artery disease",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "No"
+    },
+    {
+     "value": 1,
+     "label": "Yes"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "appet",
+   "label": "Appetite",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "Good"
+    },
+    {
+     "value": 1,
+     "label": "Poor"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "pe",
+   "label": "Pedal edema (swollen feet)",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "No"
+    },
+    {
+     "value": 1,
+     "label": "Yes"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  },
+  {
+   "name": "ane",
+   "label": "Anemia",
+   "group": "History & symptoms",
+   "type": "choice",
+   "options": [
+    {
+     "value": 0,
+     "label": "No"
+    },
+    {
+     "value": 1,
+     "label": "Yes"
+    }
+   ],
+   "help": "",
+   "required": false,
+   "unit": ""
+  }
+ ],
+ "builder": {
+  "type": "ml_kit",
+  "key": "FUSION"
+ },
+ "nav_label": "D12-13 · CKD",
+ "nav_group": "Kidney"
+}

@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 from services import d15_service, d16_service
+from modules.registry import router as modules_router, registry_ids
 
 
 app = FastAPI(
@@ -34,6 +35,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
+# Modules « jeux de données du groupe » (Fusion D12+D13, D14, et les prochains) : voir backend/modules/README_MODULE.md
+app.include_router(modules_router)
 
 
 class D16PredictionRequest(BaseModel):
@@ -63,7 +68,8 @@ def health():
             "D16": "loaded"
         },
         "panderm_environment_available":
-            d15_service.PANDERM_PYTHON.is_file()
+            d15_service.PANDERM_PYTHON.is_file(),
+        "modules": registry_ids()
     }
 
 

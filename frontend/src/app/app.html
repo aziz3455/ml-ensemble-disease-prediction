@@ -13,15 +13,26 @@
       Home
     </a>
 
-    <a routerLink="/d15"
-       routerLinkActive="active">
-      HAM10000
-    </a>
+    <div class="menu" routerLinkActive="active">
+      <button type="button" class="menu-btn">Skin <span class="caret">▾</span></button>
+      <div class="menu-list">
+        <a routerLink="/d15" routerLinkActive="active">HAM10000</a>
+        <a routerLink="/d16" routerLinkActive="active">Dermatology</a>
+      </div>
+    </div>
 
-    <a routerLink="/d16"
-       routerLinkActive="active">
-      Dermatology
-    </a>
+    @for (g of groups(); track g.name) {
+      <div class="menu" routerLinkActive="active">
+        <button type="button" class="menu-btn">{{ g.name }} <span class="caret">▾</span></button>
+        <div class="menu-list">
+          @for (item of g.items; track item.id) {
+            <a [routerLink]="['/module', item.id]" routerLinkActive="active">
+              {{ item.nav_label }}
+            </a>
+          }
+        </div>
+      </div>
+    }
 
     <a routerLink="/research"
        routerLinkActive="active">

@@ -1,0 +1,19 @@
+# Serveur (FastAPI)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+
+# Modules « jeux de données du groupe » (Fusion D12+D13, D14, ...)
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+joblib>=1.3
+xgboost>=2.0
+lightgbm>=4.3
+catboost>=1.2
+
+# Pages D15 / D16 (déjà dans le projet)
+cloudpickle>=3.0
+pillow>=10.0

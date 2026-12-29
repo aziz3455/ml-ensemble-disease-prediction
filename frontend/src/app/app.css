@@ -37,7 +37,7 @@
 
 nav {
   display: flex;
-  gap: 24px;
+  gap: 26px;
   flex-wrap: wrap;
 }
 
@@ -95,4 +95,68 @@ footer {
 
 footer p {
   margin-top: 8px;
+}
+
+/* Menus deroulants par maladie */
+nav { align-items: center; }
+
+.menu {
+  position: relative;
+}
+
+.menu-btn {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #b8c8d4;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 0;
+  cursor: pointer;
+}
+
+.menu.active > .menu-btn,
+.menu:hover > .menu-btn,
+.menu:focus-within > .menu-btn {
+  color: white;
+  border-color: #5ee2c2;
+}
+
+.caret {
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.menu-list {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: -14px;
+  min-width: 190px;
+  padding: 8px;
+  background: #142b3d;
+  border: 1px solid #2b4458;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  z-index: 50;
+}
+
+.menu:hover > .menu-list,
+.menu:focus-within > .menu-list {
+  display: block;
+}
+
+.menu-list a {
+  display: block;
+  padding: 9px 12px;
+  border-bottom: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.menu-list a:hover,
+.menu-list a.active {
+  background: #1d3a50;
+  color: white;
 }

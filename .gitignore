@@ -25,3 +25,6 @@ HAM10000/
 # Logs and temporary files
 *.log
 *.tmp
+# Sauvegardes et archives locales
+*.bak
+*.zip

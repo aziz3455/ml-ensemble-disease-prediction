@@ -1,0 +1,119 @@
+{
+ "id": "d5",
+ "title": "BUPA liver disorders",
+ "subtitle": "D5 · liver blood tests",
+ "nav_label": "D5 · BUPA",
+ "nav_group": "Liver",
+ "eyebrow": "LIVER · BLOOD TESTS",
+ "dataset_name": "D5 (BUPA liver disorders)",
+ "description": "Predicts the `selector` column of the BUPA file from 5 blood tests and the number of drinks per day (341 men). Careful: `selector` is NOT a diagnosis (the UCI documentation says so); the module reproduces the paper's task and is honest about its limits.",
+ "target": "target",
+ "classes": [
+  {
+   "id": 0,
+   "name": "Selector = 1"
+  },
+  {
+   "id": 1,
+   "name": "Selector = 2"
+  }
+ ],
+ "deployed_model": "XGBoost",
+ "min_filled": 5,
+ "data_notes": [
+  "345 rows in the file, 341 after removing 4 exact duplicates (199 with selector = 2, 142 with selector = 1).",
+  "`selector` is not a medical diagnosis: it is the column the BUPA team used to split the file. No model can turn it into a real liver diagnosis, which is why the results are modest (ROC-AUC around 0.75 to 0.80).",
+  "Two ratios are built inside the pipeline from the blood tests (AST/ALT and GGT/ALP); the form only asks for the raw measurements.",
+  "Protocol: 80 % of the rows for training and cross-validation, 20 % locked for a final test (69 rows). 15 folds (5 folds x 3 repeats) on the training part.",
+  "No ensemble is proven better than another once the p-values are corrected: only the single decision tree is clearly behind.",
+  "Deployed model: XGBoost. It has the best nested-CV ROC-AUC (0.825) among the models other than the references, chosen on training data only; its score on the locked test set is 0.790."
+ ],
+ "sources": [
+  "BUPA Medical Research Ltd liver-disorders file, UCI Machine Learning Repository (D5)",
+  "McDermott and Forsyth (2016), Diagnosing a disorder in a classification benchmark, Pattern Recognition Letters",
+  "Mahajan, Uddin et al. (2024), Health and Technology 14:597-613"
+ ],
+ "examples_text": {
+  "positive": "Typical row with selector = 2",
+  "negative": "Typical row with selector = 1"
+ },
+ "builder": {
+  "type": "python",
+  "file": "build.py",
+  "spec": "D5_BUPA"
+ },
+ "features": [
+  {
+   "name": "mcv",
+   "label": "Mean corpuscular volume (MCV)",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "fL",
+   "min": 50,
+   "max": 120,
+   "step": 1,
+   "help": "Average size of the red blood cells.",
+   "required": true
+  },
+  {
+   "name": "alkphos",
+   "label": "Alkaline phosphatase",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "U/L",
+   "min": 10,
+   "max": 200,
+   "step": 1,
+   "help": "Liver and bone enzyme.",
+   "required": true
+  },
+  {
+   "name": "sgpt",
+   "label": "ALT (SGPT)",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "U/L",
+   "min": 1,
+   "max": 250,
+   "step": 1,
+   "help": "Alanine aminotransferase, a liver enzyme.",
+   "required": true
+  },
+  {
+   "name": "sgot",
+   "label": "AST (SGOT)",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "U/L",
+   "min": 1,
+   "max": 250,
+   "step": 1,
+   "help": "Aspartate aminotransferase, a liver enzyme.",
+   "required": true
+  },
+  {
+   "name": "gammagt",
+   "label": "Gamma-GT (GGT)",
+   "group": "Blood tests",
+   "type": "number",
+   "unit": "U/L",
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "help": "Gamma-glutamyl transpeptidase, sensitive to alcohol.",
+   "required": true
+  },
+  {
+   "name": "drinks",
+   "label": "Alcoholic drinks per day",
+   "group": "Habits",
+   "type": "number",
+   "unit": "half-pints",
+   "min": 0,
+   "max": 30,
+   "step": 0.5,
+   "help": "Half-pint equivalents of alcoholic beverages per day.",
+   "required": true
+  }
+ ]
+}

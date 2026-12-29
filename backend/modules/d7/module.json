@@ -1,0 +1,163 @@
+{
+ "id": "d7",
+ "title": "Two liver cancers: HCC or ICC",
+ "subtitle": "D7 · HCC vs ICC",
+ "nav_label": "D7 · HCC/ICC",
+ "nav_group": "Liver",
+ "eyebrow": "LIVER · CANCER TYPE",
+ "dataset_name": "D7 (liver cancer registry, HCC vs ICC)",
+ "description": "Which kind of liver cancer does a patient have, from what is known at arrival (how it was found, age, sex, general fitness)? Careful: all 450 patients have a liver cancer; this model cannot say whether someone has cancer.",
+ "target": "target",
+ "classes": [
+  {
+   "id": 0,
+   "name": "ICC (bile-duct cancer)"
+  },
+  {
+   "id": 1,
+   "name": "HCC (liver-cell cancer)"
+  }
+ ],
+ "deployed_model": "Extra Trees",
+ "min_filled": 3,
+ "data_notes": [
+  "450 patients: 310 with HCC and 140 with ICC. The file looks like 'cancer / no cancer', but the 140 'negative' patients also have a liver cancer (ICC): they have a tumour stage, a size and a treatment.",
+  "The paper's 100 % comes from columns that contain the answer (the HCC form is filled only for HCC patients, the ICC form only for ICC patients). Here only 6 trustworthy columns, known at arrival, are used.",
+  "With these 6 columns the honest performance is a ROC-AUC of about 0.75, carried mostly by the way the cancer was discovered (surveillance and incidental findings are mostly HCC).",
+  "Year is the pandemic period (before or during); Prev_known_cirrhosis was dropped because its values are not credible.",
+  "Protocol: 80 % training and cross-validation (15 folds), 20 % locked for a final test (90 patients).",
+  "Deployed model: Extra Trees. It has the best nested-CV ROC-AUC (0.781) among the models other than the references, chosen on training data only; its score on the locked test set is 0.752."
+ ],
+ "sources": [
+  "Geh et al. (2022), liver cancer registry before and during the pandemic, BMJ Open Gastroenterology (Newcastle, UK)",
+  "Covid-liver file used as D7 in the project",
+  "Mahajan, Uddin et al. (2024), Health and Technology 14:597-613"
+ ],
+ "examples_text": {
+  "positive": "Typical HCC patient",
+  "negative": "Typical ICC patient"
+ },
+ "builder": {
+  "type": "python",
+  "file": "build.py",
+  "spec": "D7_COVID"
+ },
+ "features": [
+  {
+   "name": "Year",
+   "label": "Period",
+   "group": "Registry",
+   "type": "choice",
+   "unit": "",
+   "options": [
+    {
+     "value": 1,
+     "label": "Before the pandemic"
+    },
+    {
+     "value": 0,
+     "label": "During the pandemic"
+    }
+   ],
+   "help": "Period of diagnosis.",
+   "required": false
+  },
+  {
+   "name": "Month",
+   "label": "Month of diagnosis",
+   "group": "Registry",
+   "type": "number",
+   "unit": "",
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "help": "Calendar month (1 to 12).",
+   "required": false
+  },
+  {
+   "name": "Mode_Presentation",
+   "label": "How the cancer was found",
+   "group": "At arrival",
+   "type": "choice",
+   "unit": "",
+   "options": [
+    {
+     "value": 0,
+     "label": "Incidental finding"
+    },
+    {
+     "value": 1,
+     "label": "Surveillance programme"
+    },
+    {
+     "value": 2,
+     "label": "Symptoms"
+    }
+   ],
+   "help": "Mode of presentation.",
+   "required": false
+  },
+  {
+   "name": "Age",
+   "label": "Age",
+   "group": "Patient",
+   "type": "number",
+   "unit": "years",
+   "min": 18,
+   "max": 100,
+   "step": 1,
+   "help": "Age at diagnosis.",
+   "required": false
+  },
+  {
+   "name": "Gender",
+   "label": "Sex",
+   "group": "Patient",
+   "type": "choice",
+   "unit": "",
+   "options": [
+    {
+     "value": 0,
+     "label": "Female"
+    },
+    {
+     "value": 1,
+     "label": "Male"
+    }
+   ],
+   "help": "Biological sex.",
+   "required": false
+  },
+  {
+   "name": "PS",
+   "label": "Performance status",
+   "group": "Patient",
+   "type": "choice",
+   "unit": "",
+   "options": [
+    {
+     "value": 0,
+     "label": "0 · fully active"
+    },
+    {
+     "value": 1,
+     "label": "1 · light work only"
+    },
+    {
+     "value": 2,
+     "label": "2 · up and about"
+    },
+    {
+     "value": 3,
+     "label": "3 · limited self-care"
+    },
+    {
+     "value": 4,
+     "label": "4 · bedridden"
+    }
+   ],
+   "help": "ECOG performance status, general fitness.",
+   "required": false
+  }
+ ]
+}

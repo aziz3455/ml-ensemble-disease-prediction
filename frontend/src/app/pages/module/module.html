@@ -1,0 +1,1318 @@
+<section class="container">
+
+  <a routerLink="/" class="back-link">
+    ← Back to dashboard
+  </a>
+
+  @if (pageLoading()) {
+    <p>Connecting to the API...</p>
+  }
+
+  @if (error() && !detail()) {
+
+    <div class="error-message" role="alert">
+      {{ error() }}
+    </div>
+
+    <button class="primary-button"
+            (click)="load(moduleId())">
+      Retry connection
+    </button>
+
+  }
+
+  @if (detail(); as config) {
+
+    <div class="page-heading">
+
+      <span class="eyebrow">
+        {{ config.summary.eyebrow }}
+      </span>
+
+      <h1>{{ config.title }}</h1>
+
+      <p>{{ config.description }}</p>
+
+      <div class="tags">
+        <span>{{ config.dataset_name }}</span>
+        @if (config.summary.n_samples) {
+          <span>{{ config.summary.n_samples }} observations</span>
+        }
+        <span>{{ config.summary.n_features }} features</span>
+        <span>{{ config.summary.n_classes }} classes</span>
+        <span>{{ config.summary.n_models }} models compared</span>
+        <span>Deployed: {{ config.deployed_model }}</span>
+      </div>
+
+    </div>
+
+    <div class="tabs" role="tablist">
+
+      <button role="tab"
+              [class.active]="tab() === 'predict'"
+              [attr.aria-selected]="tab() === 'predict'"
+              (click)="setTab('predict')">
+        Predict
+      </button>
+
+      <button role="tab"
+              [class.active]="tab() === 'compare'"
+              [attr.aria-selected]="tab() === 'compare'"
+              (click)="setTab('compare')">
+        Model comparison
+      </button>
+
+      <button role="tab"
+              [class.active]="tab() === 'data'"
+              [attr.aria-selected]="tab() === 'data'"
+              (click)="setTab('data')">
+        Data &amp; method
+      </button>
+
+    </div>
+
+    <!-- ============================== PREDICT ============================== -->
+
+    @if (tab() === 'predict') {
+
+      @if (error()) {
+
+        <div class="error-message" role="alert">
+          {{ error() }}
+        </div>
+
+      }
+
+      <div class="analysis-layout">
+
+        <article class="panel">
+
+          <div class="panel-heading">
+
+            <span class="step-number">01</span>
+            <h2>Patient characteristics</h2>
+
+          </div>
+
+          <div class="example-list">
+
+            <span class="example-label">Load a real row of the dataset</span>
+
+            <div class="example-buttons">
+
+              @for (example of config.examples; track example.row) {
+
+                <button class="example-button"
+                        [disabled]="loading()"
+                        (click)="loadExample(example)">
+                  {{ example.title }}
+                </button>
+
+              }
+
+              <button class="secondary-button"
+                      [disabled]="loading()"
+                      (click)="reset()">
+                Reset
+              </button>
+
+            </div>
+
+          </div>
+
+          @if (loadedExample(); as example) {
+
+            <div class="example-notice">
+
+              {{ example.note }}
+              Real class: <strong>{{ className(example.true_class) }}</strong>.
+              <br>
+              This row belongs to the training data, so the final model has
+              already seen it: its probability below will look more confident
+              than for a new case.
+
+            </div>
+
+          }
+
+          <div class="completion">
+
+            <div class="completion-label">
+
+              <span>Fields filled (at least {{ minFilled() }} needed)</span>
+
+              <strong>
+                {{ filledCount() }} / {{ config.features.length }}
+              </strong>
+
+            </div>
+
+            <div class="progress-track">
+
+              <div class="progress-fill"
+                   [style.width.%]="progress()">
+              </div>
+
+            </div>
+
+          </div>
+
+          @if (minFilled() < config.features.length) {
+
+            <div class="scale-guide">
+
+              <strong>Unknown value?</strong>
+
+              <p class="guide-text">
+                Leave the field empty. As during training, the model then
+                uses the median (or the most frequent value) of the
+                training data. The more fields you fill, the more reliable
+                the answer.
+              </p>
+
+            </div>
+
+          }
+
+          <fieldset [disabled]="loading()">
+
+            @for (group of groups(); track group.name) {
+
+              <details class="feature-group" open>
+
+                <summary>
+
+                  <div>
+                    <h3>{{ group.name }}</h3>
+                  </div>
+
+                  <span class="group-count">
+                    {{ groupFilled(group.features) }}
+                    / {{ group.features.length }}
+                  </span>
+
+                </summary>
+
+                <div class="group-content">
+
+                  @for (feature of group.features; track feature.name) {
+
+                    <div class="feature-row">
+
+                      <label [attr.for]="'feature-' + feature.name">
+
+                        {{ feature.label }}
+
+                        @if (feature.unit) {
+                          <em class="unit">({{ feature.unit }})</em>
+                        }
+
+                        @if (!feature.required) {
+                          <small>Optional</small>
+                        }
+
+                        @if (feature.help) {
+                          <small class="help">{{ feature.help }}</small>
+                        }
+
+                      </label>
+
+                      @if (feature.type === 'number') {
+
+                        <input class="number-input"
+                               [class.invalid]="invalid(feature)"
+                               [id]="'feature-' + feature.name"
+                               type="number"
+                               [attr.min]="feature.min"
+                               [attr.max]="feature.max"
+                               [attr.step]="feature.step"
+                               [placeholder]="
+                                 feature.required ? 'Required' : 'Unknown'
+                               "
+                               [ngModel]="features()[feature.name]"
+                               (ngModelChange)="
+                                 setFeature(feature.name, $event)
+                               ">
+
+                      } @else {
+
+                        <div class="severity-options"
+                             [class.binary]="
+                               (feature.options ?? []).length === 2
+                             ">
+
+                          @for (
+                            option of feature.options;
+                            track option.value
+                          ) {
+
+                            <button type="button"
+                                    [class.selected]="
+                                      features()[feature.name] === option.value
+                                    "
+                                    [attr.aria-pressed]="
+                                      features()[feature.name] === option.value
+                                    "
+                                    (click)="
+                                      setFeature(
+                                        feature.name,
+                                        features()[feature.name] === option.value && !feature.required
+                                          ? null
+                                          : option.value
+                                      )
+                                    ">
+                              {{ option.label }}
+                            </button>
+
+                          }
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                    @if (invalid(feature)) {
+
+                      <p class="field-error">
+                        @if (feature.type === 'number') {
+                          {{ feature.label }} must be between
+                          {{ feature.min }} and {{ feature.max }}.
+                        } @else {
+                          Please pick one of the proposed values.
+                        }
+                      </p>
+
+                    }
+
+                  }
+
+                </div>
+
+              </details>
+
+            }
+
+            <button type="button"
+                    class="primary-button analyze-button"
+                    [disabled]="!formReady() || loading()"
+                    (click)="analyze()">
+
+              @if (loading()) {
+                Classifying...
+              } @else {
+                Classify observation →
+              }
+
+            </button>
+
+            @if (!formReady()) {
+
+              <p class="validation-note">
+                Fill at least {{ minFilled() }} fields with valid values
+                to continue.
+              </p>
+
+            }
+
+          </fieldset>
+
+        </article>
+
+        <article class="panel results-panel">
+
+          <div class="panel-heading">
+
+            <span class="step-number">02</span>
+            <h2>Classification results</h2>
+
+          </div>
+
+          @if (loading()) {
+
+            <div class="empty-state" aria-live="polite">
+
+              <div class="spinner"></div>
+
+              <h3>Analyzing observation</h3>
+
+              <p>
+                The first request may take a few seconds while the
+                {{ config.summary.n_models }} models are prepared.
+              </p>
+
+            </div>
+
+          } @else if (result(); as prediction) {
+
+            <div class="prediction-card">
+
+              <span class="eyebrow">
+                PREDICTED CLASS · {{ prediction.prediction.class_id }}
+              </span>
+
+              <h2>{{ prediction.prediction.disease }}</h2>
+
+              <div class="confidence-value">
+                {{ pct(predictedScore(), 1) }}
+              </div>
+
+              <p>
+                Uncalibrated probability of
+                {{ prediction.model }}
+              </p>
+
+            </div>
+
+            @if (deployedResult(); as deployed) {
+
+              <div class="reliability">
+
+                <strong>How reliable is this model?</strong>
+
+                <p>
+                  On patients it has never seen (nested cross-validation),
+                  {{ prediction.model }} is right
+                  <b>{{ pct(deployed.metrics.accuracy.mean) }}</b> of the time
+                  (95% interval {{ interval(deployed, 'accuracy') }}).
+                  Always answering "{{ majorityName() }}" would already give
+                  {{ pct(results()?.dataset?.majority_baseline) }}.
+                </p>
+
+              </div>
+
+            }
+
+            <div class="score-note">
+
+              This score is the classifier's estimated probability. It is
+              not a clinically validated confidence measure.
+
+              @if (prediction.missing_features.length > 0) {
+
+                {{ prediction.missing_features.length }} empty field(s) were
+                replaced by the training median.
+
+              }
+
+            </div>
+
+            <h3 class="probability-title">
+              What do the {{ prediction.agreement.total }} models say?
+            </h3>
+
+            <p class="agreement">
+              <strong>{{ prediction.agreement.positive }}</strong>
+              of {{ prediction.agreement.total }} models predict
+              “{{ className(1) }}”.
+            </p>
+
+            @for (vote of prediction.votes; track vote.name) {
+
+              <div class="vote-row"
+                   [class.deployed-vote]="vote.name === prediction.model">
+
+                <span class="vote-name">
+
+                  <i class="family-dot"
+                     [style.background]="colorOf(vote.family)"></i>
+
+                  {{ vote.name }}
+
+                </span>
+
+                <div class="vote-track"
+                     [attr.title]="'Probability of ' + className(1)">
+
+                  <div class="vote-fill"
+                       [style.width.%]="vote.probability * 100"
+                       [style.background]="colorOf(vote.family)">
+                  </div>
+
+                  <span class="vote-half"></span>
+
+                </div>
+
+                <strong class="vote-value">
+                  {{ pct(vote.probability, 0) }}
+                </strong>
+
+              </div>
+
+            }
+
+            <p class="vote-legend">
+              Bars show each model's probability of
+              “{{ className(1) }}”; the line marks 50%.
+            </p>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">⌁</div>
+
+              <h3>Ready for classification</h3>
+
+              <p>
+                Fill in the characteristics, or load a real row of the
+                dataset, to get the answer of the deployed model and of
+                the other {{ config.summary.n_models - 1 }} models.
+              </p>
+
+              <small>
+                The prediction page uses the same preprocessing as the
+                experiments, learned on the training data only.
+              </small>
+
+            </div>
+
+          }
+
+        </article>
+
+      </div>
+
+    }
+
+    <!-- ============================== COMPARE ============================== -->
+
+    @if (tab() === 'compare') {
+
+      @if (!results()) {
+
+        <div class="panel">
+          <p>No <code>results.json</code> found for this module yet.</p>
+        </div>
+
+      } @else {
+
+        @let res = results()!;
+        @let best = bestResult();
+        @let ref = referenceResult();
+
+        <div class="kpis">
+
+          <div class="kpi">
+            <span>Best model</span>
+            <strong>{{ res.best_model }}</strong>
+            @if (best) {
+              <small>
+                {{ pct(best.metrics[primaryKey()].mean) }} {{ primaryLabel() }}
+              </small>
+            }
+          </div>
+
+          <div class="kpi">
+            <span>Simple reference</span>
+            <strong>Logistic regression</strong>
+            @if (ref) {
+              <small>
+                {{ pct(ref.metrics[primaryKey()].mean) }} {{ primaryLabel() }}
+              </small>
+            }
+          </div>
+
+          <div class="kpi">
+            <span>Always the majority class</span>
+            <strong>{{ pct(res.dataset.majority_baseline) }}</strong>
+            <small>the accuracy to beat</small>
+          </div>
+
+          <div class="kpi">
+            <span>One patient is worth</span>
+            <strong>{{ oneError() }} points</strong>
+            <small>of accuracy in a test fold</small>
+          </div>
+
+        </div>
+
+        <article class="panel wide">
+
+          <div class="panel-heading">
+
+            <span class="step-number">01</span>
+            <h2>The {{ res.models.length }} models, side by side</h2>
+
+          </div>
+
+          <div class="chip-row" role="tablist" aria-label="Metric">
+
+            @for (item of metrics; track item.key) {
+
+              <button class="chip"
+                      [class.active]="metric() === item.key"
+                      [attr.aria-pressed]="metric() === item.key"
+                      (click)="metric.set(item.key)">
+                {{ item.label }}
+              </button>
+
+            }
+
+          </div>
+
+          <p class="chart-note">
+            Each dot is the average over {{ res.protocol.folds }} test folds
+            of {{ res.protocol.cv_name ?? 'the nested cross-validation' }}; the line is the 95% interval
+            (Nadeau–Bengio correction). Overlapping lines mean the models
+            cannot be told apart.
+          </p>
+
+          <div class="dotplot">
+
+            <div class="dot-axis">
+
+              @for (tick of chart().ticks; track tick.label) {
+
+                <span [style.left.%]="tick.left">{{ tick.label }}</span>
+
+              }
+
+            </div>
+
+            @for (row of chart().rows; track row.model.name) {
+
+              <button type="button"
+                      class="dot-row"
+                      [class.selected]="selected()?.name === row.model.name"
+                      (click)="selectModel(row.model.name)">
+
+                <span class="dot-name">
+
+                  <i class="family-dot"
+                     [style.background]="colorOf(row.model.family)"></i>
+
+                  {{ row.model.name }}
+
+                  @if (isDeployed(row.model)) {
+                    <small class="badge">deployed</small>
+                  }
+
+                </span>
+
+                <span class="dot-track">
+
+                  @for (tick of chart().ticks; track tick.label) {
+                    <i class="grid-line" [style.left.%]="tick.left"></i>
+                  }
+
+                  @if (chart().baselineLeft !== null) {
+                    <i class="baseline-line"
+                       [style.left.%]="chart().baselineLeft"></i>
+                  }
+
+                  <i class="whisker"
+                     [style.left.%]="row.lowLeft"
+                     [style.width.%]="row.highLeft - row.lowLeft"
+                     [style.background]="colorOf(row.model.family)"></i>
+
+                  <i class="dot"
+                     [style.left.%]="row.meanLeft"
+                     [style.background]="colorOf(row.model.family)"></i>
+
+                </span>
+
+                <strong class="dot-value">{{ pct(row.mean) }}</strong>
+
+              </button>
+
+            }
+
+          </div>
+
+          <div class="legend">
+
+            @for (family of ['bagging', 'boosting', 'stacking', 'tree', 'neural', 'reference']; track family) {
+
+              <span>
+                <i class="family-dot" [style.background]="colorOf(family)"></i>
+                {{ familyOf(family) }}
+              </span>
+
+            }
+
+            @if (chart().baseline !== null) {
+
+              <span>
+                <i class="baseline-key"></i>
+                Always the majority class ({{ pct(chart().baseline) }})
+              </span>
+
+            }
+
+          </div>
+
+        </article>
+
+        <article class="panel wide">
+
+          <div class="panel-heading">
+
+            <span class="step-number">02</span>
+            <h2>Is the winner really better?</h2>
+
+          </div>
+
+          @if (verdict(); as v) {
+
+            <div class="verdict-grid">
+
+              <div class="verdict">
+
+                <span class="verdict-title">
+                  Friedman test (are all models equivalent?)
+                </span>
+
+                <strong>
+                  χ² = {{ res.stats.friedman.chi2.toFixed(1) }},
+                  p {{ pValue(res.stats.friedman.p) }}
+                </strong>
+
+                <p>
+                  @if (v.friedmanSignificant) {
+                    The models are <b>not all equivalent</b>: at least
+                    some of them really differ.
+                  } @else {
+                    No difference between models can be proven.
+                  }
+                </p>
+
+              </div>
+
+              <div class="verdict">
+
+                <span class="verdict-title">
+                  Each model vs the logistic regression
+                </span>
+
+                <strong>
+                  {{ v.betterThanRef }} of {{ v.nOthers }} significantly better
+                </strong>
+
+                <p>
+                  Smallest p-value {{ pValue(v.smallestRef) }}; after the
+                  Holm correction for {{ v.nOthers }} comparisons it
+                  becomes {{ pValue(v.smallestRefHolm) }}.
+                  @if (v.betterThanRef === 0) {
+                    <b>No ensemble is proven better than the simple model.</b>
+                  }
+                </p>
+
+              </div>
+
+              <div class="verdict">
+
+                <span class="verdict-title">
+                  Each model vs the best one
+                </span>
+
+                <strong>
+                  {{ v.worseThanBest }} of {{ v.nOthers }} significantly worse
+                </strong>
+
+                <p>
+                  Smallest corrected p-value {{ pValue(v.smallestBestHolm) }}.
+                  @if (v.worseThanBest === 0) {
+                    The top of the ranking is a statistical tie.
+                  }
+                </p>
+
+              </div>
+
+            </div>
+
+          }
+
+          <p class="chart-note">
+            @if (res.stats.metric) {
+              The tests compare the {{ res.stats.metric }} of each model fold
+              by fold.
+            }
+            With only {{ res.protocol.folds }} test folds that share
+            training data, the usual t-test is too optimistic. We use the
+            corrected paired t-test of Nadeau and Bengio, then Holm's
+            correction because {{ res.models.length - 1 }} models are
+            compared at once.
+          </p>
+
+        </article>
+
+        <article class="panel wide">
+
+          <div class="panel-heading">
+
+            <span class="step-number">03</span>
+            <h2>Ranking table</h2>
+
+          </div>
+
+          <p class="chart-note">
+            Click a column to sort, a row to see its details below.
+          </p>
+
+          <div class="table-scroll">
+
+            <table class="ranking">
+
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Model</th>
+                  <th>Family</th>
+
+                  @for (item of metrics; track item.key) {
+
+                    <th class="sortable"
+                        [class.active]="sortKey() === item.key"
+                        (click)="setSort(item.key)">
+                      {{ item.label }}
+                      @if (sortKey() === item.key) { ↓ }
+                    </th>
+
+                  }
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (model of ranking(); track model.name; let i = $index) {
+
+                  <tr [class.selected]="selected()?.name === model.name"
+                      (click)="selectModel(model.name)">
+
+                    <td>{{ i + 1 }}</td>
+
+                    <td class="model-cell">
+
+                      {{ model.name }}
+
+                      @if (isDeployed(model)) {
+                        <small class="badge">deployed</small>
+                      }
+
+                    </td>
+
+                    <td>
+                      <span class="family-chip"
+                            [style.background]="colorOf(model.family)">
+                        {{ familyOf(model.family) }}
+                      </span>
+                    </td>
+
+                    @for (item of metrics; track item.key) {
+
+                      <td [class.active]="sortKey() === item.key">
+                        {{ pct(model.metrics[item.key].mean) }}
+                        <small>± {{ (model.metrics[item.key].sd * 100).toFixed(1) }}</small>
+                      </td>
+
+                    }
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+        @if (selected(); as model) {
+
+          <article class="panel wide">
+
+            <div class="panel-heading">
+
+              <span class="step-number">04</span>
+              <h2>Details: {{ model.name }}</h2>
+
+            </div>
+
+            <div class="detail-layout">
+
+              <div>
+
+                <h3 class="sub-title">Confusion matrix</h3>
+
+                @if (confusion(); as cm) {
+
+                  <div class="confusion">
+
+                    <span class="axis-title top">Predicted</span>
+                    <span class="axis-title left">Real</span>
+
+                    <span class="cm-head c1">{{ className(0) }}</span>
+                    <span class="cm-head c2">{{ className(1) }}</span>
+                    <span class="cm-head r1">{{ className(0) }}</span>
+                    <span class="cm-head r2">{{ className(1) }}</span>
+
+                    @for (cell of cm.cells; track $index) {
+
+                      <div class="cm-cell"
+                           [class.good]="cell.good"
+                           [class.bad]="!cell.good"
+                           [style.--share]="cell.value / cm.rowTotals[cell.row]"
+                           [style.grid-row]="cell.row + 3"
+                           [style.grid-column]="cell.col + 3">
+
+                        <strong>{{ cell.value }}</strong>
+
+                        <small>
+                          {{ pct(cell.value / cm.rowTotals[cell.row], 1) }}
+                          of real
+                        </small>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                  @if (res.test_set; as ts) {
+
+                    <p class="chart-note">
+                      Locked test set: {{ ts.n }} observations never used
+                      for training or tuning (final settings, threshold 0.5).
+                      <b>Recall</b> (positive class found):
+                      {{ pct(cm.sensitivity) }}.
+                      <b>Specificity</b> (other class found):
+                      {{ pct(cm.specificity) }}.
+                    </p>
+
+                  } @else {
+
+                  <p class="chart-note">
+                    Total over the {{ res.protocol.folds }} test folds: every
+                    observation is tested {{ model.repeats }} times
+                    (counts add up to {{ cm.total }}).
+                    <b>Recall</b> (sick patients found):
+                    {{ pct(cm.sensitivity) }}.
+                    <b>Specificity</b> (healthy found):
+                    {{ pct(cm.specificity) }}.
+                  </p>
+
+                  }
+
+                }
+
+              </div>
+
+              <div>
+
+                <h3 class="sub-title">Accuracy in each of the {{ model.fold_accuracy.length }} test folds</h3>
+
+                <div class="fold-dots">
+
+                  @for (dot of foldDots(model); track dot.fold) {
+
+                    <div class="fold-dot"
+                         [class.low]="dot.low">
+                      <strong>{{ (dot.value * 100).toFixed(0) }}</strong>
+                      <small>fold {{ dot.fold }}</small>
+                    </div>
+
+                  }
+
+                </div>
+
+                <p class="chart-note">
+                  95% interval for the accuracy:
+                  {{ interval(model, 'accuracy') }}.
+                </p>
+
+                <h3 class="sub-title">Hyperparameters of the final model</h3>
+
+                @if (paramList(model).length > 0) {
+
+                  <dl class="params">
+
+                    @for (p of paramList(model); track p.key) {
+
+                      <dt>{{ p.key }}</dt>
+                      <dd>{{ p.value }}</dd>
+
+                    }
+
+                  </dl>
+
+                  @if (model.tuned; as t) {
+
+                    <p class="chart-note">
+                      Chosen among {{ model.grid_size }} combinations by a
+                      3-fold search on ROC-AUC, repeated inside a nested
+                      cross-validation. Honest ROC-AUC with these settings:
+                      {{ t['auc'].toFixed(3) }}, against
+                      {{ model.default_cv.toFixed(3) }} with the default
+                      settings.
+                    </p>
+
+                  } @else {
+
+                  <p class="chart-note">
+                    Chosen among {{ model.grid_size }} combinations by an
+                    inner 5-fold cross-validation. The search score is
+                    {{ pct(model.inner_cv) }}, so the search looked
+                    {{ optimismText(model) }} than the honest outer score
+                    ({{ pct(model.metrics.accuracy.mean) }}): that gap is
+                    the optimism of the search.
+                  </p>
+
+                  }
+
+                } @else {
+
+                  <p class="chart-note">
+                    No hyperparameter search: this model has a fixed
+                    structure (its building blocks are described in the
+                    notebook).
+                  </p>
+
+                }
+
+                @if (selectedTests(); as tests) {
+
+                  <h3 class="sub-title">Statistical tests</h3>
+
+                  <ul class="tests">
+
+                    @if (tests.vsReference; as t) {
+                      <li>
+                        vs logistic regression:
+                        {{ t.diff_points >= 0 ? '+' : '' }}{{ t.diff_points.toFixed(1) }} pts,
+                        p = {{ pValue(t.p_raw) }},
+                        Holm {{ pValue(t.p_holm) }}
+                      </li>
+                    }
+
+                    @if (tests.vsBest; as t) {
+                      <li>
+                        vs best model:
+                        {{ t.diff_points >= 0 ? '+' : '' }}{{ t.diff_points.toFixed(1) }} pts,
+                        p = {{ pValue(t.p_raw) }},
+                        Holm {{ pValue(t.p_holm) }}
+                      </li>
+                    }
+
+                  </ul>
+
+                }
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+        @if (res.test_set; as ts) {
+
+          <article class="panel wide">
+
+            <div class="panel-heading">
+
+              <span class="step-number">05</span>
+              <h2>The locked test set</h2>
+
+            </div>
+
+            <p class="chart-note">
+              {{ ts.n }} observations kept aside from the start and used
+              once at the end. Every model is trained on the training part
+              with its final settings and scored here (threshold 0.5).
+              A model that always answers the majority class gets
+              {{ pct(ts.majority_baseline) }} accuracy and an AUC of 0.5.
+              With so few rows one observation moves the accuracy by
+              {{ (100 / ts.n).toFixed(1) }} points, so these scores are a
+              sanity check, not a ranking: trust the cross-validation first.
+            </p>
+
+            <div class="table-scroll">
+
+              <table class="ranking">
+
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Model</th>
+                    <th>Family</th>
+                    <th>AUC, 15 folds</th>
+                    <th>AUC, nested CV</th>
+                    <th>AUC, test</th>
+                    <th>Accuracy</th>
+                    <th>Recall</th>
+                    <th>Specificity</th>
+                    <th>Balanced acc.</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (row of testRows(); track row.name; let i = $index) {
+
+                    <tr [class.selected]="selected()?.name === row.name"
+                        (click)="selectModel(row.name)">
+
+                      <td>{{ i + 1 }}</td>
+
+                      <td class="model-cell">
+                        {{ row.name }}
+                        @if (row.deployed) {
+                          <small class="badge">deployed</small>
+                        }
+                      </td>
+
+                      <td>
+                        <span class="family-chip"
+                              [style.background]="colorOf(row.family)">
+                          {{ familyOf(row.family) }}
+                        </span>
+                      </td>
+
+                      <td>{{ row.defaultAuc.toFixed(3) }}</td>
+                      <td>{{ row.nestedAuc === null ? '–' : row.nestedAuc.toFixed(3) }}</td>
+                      <td class="active">{{ row.test['auc'].toFixed(3) }}</td>
+                      <td>{{ pct(row.test['accuracy']) }}</td>
+                      <td>{{ pct(row.test['recall']) }}</td>
+                      <td>{{ pct(row.test['specificity']) }}</td>
+                      <td>{{ pct(row.test['balanced_accuracy']) }}</td>
+
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </article>
+
+        }
+
+        @if (importance().length > 0) {
+
+          <article class="panel wide">
+
+            <div class="panel-heading">
+
+              <span class="step-number">{{ res.test_set ? '06' : '05' }}</span>
+              <h2>Which variables matter? ({{ res.deployed_model }})</h2>
+
+            </div>
+
+            <p class="chart-note">
+              @if (res.test_set) {
+                Permutation importance on the locked test set: we shuffle one
+                variable at a time and measure how many ROC-AUC points the
+                model loses. A big loss means the model relies on it.
+              } @else {
+                Permutation importance on the test folds: we shuffle one
+                variable at a time and measure how many accuracy points the
+                model loses. A big loss means the model relies on it.
+              }
+            </p>
+
+            @for (item of importance(); track item.feature) {
+
+              <div class="importance-row">
+
+                <span>{{ item.label }}</span>
+
+                <div class="importance-track">
+                  <div class="importance-fill"
+                       [style.width.%]="item.width"></div>
+                </div>
+
+                <strong>
+                  {{ (item.importance * 100).toFixed(1) }} pts
+                </strong>
+
+              </div>
+
+            }
+
+          </article>
+
+        }
+
+      }
+
+    }
+
+    <!-- ============================== DATA & METHOD ============================== -->
+
+    @if (tab() === 'data') {
+
+      <div class="analysis-layout even">
+
+        <article class="panel">
+
+          <div class="panel-heading">
+
+            <span class="step-number">01</span>
+            <h2>The data</h2>
+
+          </div>
+
+          <ul class="notes">
+            @for (note of config.data_notes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+
+          @if (classCounts().length > 0) {
+
+            <h3 class="sub-title">Classes</h3>
+
+            @for (item of classCounts(); track item.name) {
+
+              <div class="importance-row">
+
+                <span>{{ item.name }}</span>
+
+                <div class="importance-track">
+                  <div class="importance-fill"
+                       [style.width.%]="item.count / (results()?.dataset?.n ?? 1) * 100">
+                  </div>
+                </div>
+
+                <strong>{{ item.count }}</strong>
+
+              </div>
+
+            }
+
+          }
+
+          @if (missingTable().length > 0) {
+
+            <h3 class="sub-title">
+              Most incomplete variables
+              ({{ results()?.dataset?.missing_cells }} empty cells in total)
+            </h3>
+
+            @for (item of missingTable(); track item.label) {
+
+              <div class="importance-row">
+
+                <span>{{ item.label }}</span>
+
+                <div class="importance-track">
+                  <div class="importance-fill muted-fill"
+                       [style.width.%]="item.share * 100"></div>
+                </div>
+
+                <strong>{{ pct(item.share, 0) }}</strong>
+
+              </div>
+
+            }
+
+          }
+
+          <h3 class="sub-title">Sources</h3>
+
+          <ul class="notes">
+            @for (source of config.sources; track source) {
+              <li>{{ source }}</li>
+            }
+          </ul>
+
+        </article>
+
+        <article class="panel">
+
+          <div class="panel-heading">
+
+            <span class="step-number">02</span>
+            <h2>The protocol</h2>
+
+          </div>
+
+          @if (results(); as res) {
+
+            <ol class="protocol">
+              <li>
+                <b>Outer loop (honest score)</b>
+                {{ res.protocol.outer }}.
+              </li>
+              <li>
+                <b>Inner loop (choosing hyperparameters)</b>
+                {{ res.protocol.inner }}.
+              </li>
+              <li>
+                <b>Preprocessing, inside every fold</b>
+                {{ res.protocol.preprocessing }}.
+              </li>
+              <li>
+                <b>Confidence interval</b> {{ res.protocol.ci }}.
+              </li>
+              <li>
+                <b>Positive class</b> “{{ res.protocol.positive_class }}”
+                (used for precision, recall, F1, AUC).
+              </li>
+            </ol>
+
+          }
+
+          <h3 class="sub-title">Reading the metrics</h3>
+
+          <dl class="glossary">
+
+            <dt>Accuracy</dt>
+            <dd>Share of observations classified correctly.</dd>
+
+            <dt>Precision</dt>
+            <dd>
+              Of the cases announced as “{{ className(1) }}”, how many
+              really are.
+            </dd>
+
+            <dt>Recall</dt>
+            <dd>
+              Of the real “{{ className(1) }}” cases, how many were found.
+              Crucial in medicine: a miss is worse than a false alarm.
+            </dd>
+
+            <dt>F1-score</dt>
+            <dd>One number that balances precision and recall.</dd>
+
+            <dt>ROC-AUC</dt>
+            <dd>
+              Chance that a real positive case gets a higher probability
+              than a real negative one (0.5 = luck, 1 = perfect).
+            </dd>
+
+            <dt>AUPRC</dt>
+            <dd>
+              Area under the precision–recall curve, more demanding when
+              positive cases are rare.
+            </dd>
+
+          </dl>
+
+        </article>
+
+      </div>
+
+    }
+
+    <div class="disclaimer">
+
+      <strong>Research use only</strong>
+
+      <p>
+        This application demonstrates an experimental machine learning
+        pipeline. Its predictions must not be used as medical diagnoses.
+      </p>
+
+    </div>
+
+  }
+
+</section>

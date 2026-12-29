@@ -1,0 +1,115 @@
+{
+ "id": "d14",
+ "title": "Calcium-oxalate crystals",
+ "subtitle": "D14 · urine analysis",
+ "eyebrow": "KIDNEY STONES · URINE",
+ "dataset_name": "D14 (kidney stone urine analysis)",
+ "description": "Detection of calcium-oxalate crystals (kidney-stone risk) from 6 urine measurements. Only 90 rows (45 with crystals, 45 without); 13 of them look synthetic (density not rounded like the real rows) and were rounded to the precision of the real ones.",
+ "target": "target",
+ "classes": [
+  {
+   "id": 0,
+   "name": "No crystals"
+  },
+  {
+   "id": 1,
+   "name": "Calcium-oxalate crystals"
+  }
+ ],
+ "deployed_model": "LightGBM",
+ "min_filled": 6,
+ "data_notes": [
+  "90 rows, 6 variables, balanced classes (majority baseline 50 %).",
+  "Very small dataset: with 90 rows, one patient is more than 1 point of accuracy, so the 95 % intervals are wide (about +-9 points).",
+  "Models are close to each other: most differences are not statistically significant after correction."
+ ],
+ "sources": [
+  "Kaggle: Kidney Stone Prediction based on Urine Analysis (D14)",
+  "Gil et al. (1993), original kidney-stone urine study",
+  "Mahajan, Uddin et al. (2024), Health and Technology 14:597-613"
+ ],
+ "examples_text": {
+  "positive": "Typical row with calcium-oxalate crystals",
+  "negative": "Typical row without crystals"
+ },
+ "features": [
+  {
+   "name": "gravity",
+   "label": "Urine specific gravity",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "",
+   "min": 1.0,
+   "max": 1.05,
+   "step": 0.001,
+   "help": "Density of the urine compared with water.",
+   "required": true
+  },
+  {
+   "name": "ph",
+   "label": "Urine pH",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "",
+   "min": 3,
+   "max": 9,
+   "step": 0.01,
+   "help": "Acidity of the urine.",
+   "required": true
+  },
+  {
+   "name": "osmo",
+   "label": "Osmolarity",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "mOsm/kg",
+   "min": 50,
+   "max": 1500,
+   "step": 1,
+   "help": "Concentration of dissolved particles.",
+   "required": true
+  },
+  {
+   "name": "cond",
+   "label": "Conductivity",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "mMho",
+   "min": 1,
+   "max": 50,
+   "step": 0.1,
+   "help": "Ability of the urine to conduct electricity (ion content).",
+   "required": true
+  },
+  {
+   "name": "urea",
+   "label": "Urea concentration",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "mmol/L",
+   "min": 5,
+   "max": 700,
+   "step": 1,
+   "help": "",
+   "required": true
+  },
+  {
+   "name": "calc",
+   "label": "Calcium concentration",
+   "group": "Urine analysis",
+   "type": "number",
+   "unit": "mmol/L",
+   "min": 0.05,
+   "max": 15,
+   "step": 0.01,
+   "help": "Calcium is the main ingredient of calcium-oxalate crystals.",
+   "required": true
+  }
+ ],
+ "builder": {
+  "type": "ml_kit",
+  "key": "D14"
+ },
+ "nav_label": "D14 · Stones",
+ "nav_group": "Kidney"
+}
