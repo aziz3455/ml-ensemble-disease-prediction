@@ -1,0 +1,36 @@
+.form-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 22px;
+}
+
+.example-button {
+  flex: 1 1 145px;
+  background: #edf7f4;
+  color: var(--teal);
+  border: 1px solid #b9dfd7;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.example-button:hover {
+  background: #deefe9;
+}
+
+.example-notice {
+  padding: 14px;
+  background: #edf7f4;
+  color: #286c60;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.example-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}

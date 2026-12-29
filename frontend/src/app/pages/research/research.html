@@ -1,54 +1,9 @@
-<section class="container">
+<app-module-tabs [(tab)]="tab" />
+<div [hidden]="tab() !== 'predict'">
+  <ng-content />
+</div>
 
-  <div class="page-heading">
-
-    <span class="eyebrow">
-      ENSEMBLE LEARNING · EXPERIMENTAL RESULTS
-    </span>
-
-    <h1>Research dashboard</h1>
-
-    <p>
-      Explore the predictive performance, experimental
-      methodology and explainability of our models.
-    </p>
-
-  </div>
-
-  <!-- DATASET SELECTION -->
-
-  <div class="dataset-switch">
-
-    <button
-      [class.active]="selectedDataset() === 'D15'"
-      [attr.aria-pressed]="selectedDataset() === 'D15'"
-      (click)="selectedDataset.set('D15')">
-
-      <strong>D15</strong>
-      <span>HAM10000</span>
-
-    </button>
-
-    <button
-      [class.active]="selectedDataset() === 'D16'"
-      [attr.aria-pressed]="selectedDataset() === 'D16'"
-      (click)="selectedDataset.set('D16')">
-
-      <strong>D16</strong>
-      <span>Dermatology</span>
-
-    </button>
-
-  </div>
-
-  <div class="dataset-heading">
-
-    <h2>{{ current().name }}</h2>
-
-    <p>{{ current().description }}</p>
-
-  </div>
-
+@if (tab() === 'compare') {
   <!-- KEY PERFORMANCE INDICATORS -->
 
   <div class="summary-grid">
@@ -73,7 +28,7 @@
         {{ current().testSize | number }}
       </strong>
 
-      <small>Independent evaluation</small>
+      <small>Held-out evaluation</small>
 
     </article>
 
@@ -111,7 +66,7 @@
 
       <div>
         <span class="eyebrow">01 · PERFORMANCE</span>
-        <h2>Independent test comparison</h2>
+        <h2>Held-out test comparison</h2>
         <p>Select a metric to compare the final models.</p>
       </div>
 
@@ -219,7 +174,7 @@
       <h2>Evaluation metrics</h2>
 
       <p>
-        Independent test results for the four
+        Held-out test results for the four
         representative classifiers.
       </p>
 
@@ -287,6 +242,109 @@
       score for each metric. Precision, Recall and F1
       use macro averaging.
     </p>
+
+  </article>
+
+  <app-notebook-benchmark [rows]="benchmarks[selectedDataset()]" digits="1.4-4"
+    note="Five-fold development averages, ranked by macro F1. Precision and recall are macro averages. The table includes the logistic regression baseline and 21 configurations, before final tuning." />
+} @else if (tab() === 'data') {
+  <article class="panel">
+    <div class="panel-heading">
+      <h2>{{ current().name }} · {{ current().classes }} classes</h2>
+      <p>{{ current().description }} {{ current().trainingSize | number }} training observations and
+        {{ current().testSize | number }} held-out observations.</p>
+    </div>
+    @if (selectedDataset() === 'D15') {
+      <p>Example images: Tschandl, Rosendahl &amp; Kittler, <a href="https://doi.org/10.7910/DVN/DBW86T">HAM10000</a>.
+        The four original images and their metadata come from the lesion-group test split.</p>
+    } @else {
+      <p>Examples: <a href="https://archive.ics.uci.edu/dataset/33/dermatology">UCI Dermatology</a>.
+        Row numbers refer to the original data, starting at 1. Each class has one held-out example.</p>
+    }
+  </article>
+
+  <div class="research-grid">
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <span class="eyebrow">METHODOLOGY</span>
+
+        <h2>Experimental pipeline</h2>
+
+      </div>
+
+      <div class="methodology">
+
+        @for (
+          step of current().methodology;
+          track step;
+          let index = $index
+        ) {
+
+          <div class="method-step">
+
+            <span class="method-number">{{ index + 1 }}</span>
+
+            <span>{{ step }}</span>
+
+          </div>
+
+        }
+
+      </div>
+
+    </article>
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <span class="eyebrow">CONCLUSIONS</span>
+
+        <h2>Main findings</h2>
+
+      </div>
+
+      <ul class="findings-list">
+
+        @for (finding of current().findings; track finding) {
+
+          <li>{{ finding }}</li>
+
+        }
+
+      </ul>
+
+    </article>
+
+  </div>
+
+  <!-- LIMITATIONS -->
+
+  <article class="panel">
+
+    <div class="panel-heading">
+
+      <span class="eyebrow">SCIENTIFIC LIMITATIONS</span>
+
+      <h2>Limitations and future work</h2>
+
+    </div>
+
+    <ul class="findings-list">
+
+      @for (
+        limitation of current().limitations;
+        track limitation
+      ) {
+
+        <li>{{ limitation }}</li>
+
+      }
+
+    </ul>
 
   </article>
 
@@ -437,110 +495,4 @@
 
   }
 
-  <!-- SCIENTIFIC METHODOLOGY -->
-
-  <div class="research-grid">
-
-    <article class="panel">
-
-      <div class="panel-heading">
-
-        <span class="eyebrow">METHODOLOGY</span>
-
-        <h2>Experimental pipeline</h2>
-
-      </div>
-
-      <div class="methodology">
-
-        @for (
-          step of current().methodology;
-          track step;
-          let index = $index
-        ) {
-
-          <div class="method-step">
-
-            <span class="method-number">{{ index + 1 }}</span>
-
-            <span>{{ step }}</span>
-
-          </div>
-
-        }
-
-      </div>
-
-    </article>
-
-    <article class="panel">
-
-      <div class="panel-heading">
-
-        <span class="eyebrow">CONCLUSIONS</span>
-
-        <h2>Main findings</h2>
-
-      </div>
-
-      <ul class="findings-list">
-
-        @for (finding of current().findings; track finding) {
-
-          <li>{{ finding }}</li>
-
-        }
-
-      </ul>
-
-    </article>
-
-  </div>
-
-  <!-- LIMITATIONS -->
-
-  <article class="panel">
-
-    <div class="panel-heading">
-
-      <span class="eyebrow">SCIENTIFIC LIMITATIONS</span>
-
-      <h2>Limitations and future work</h2>
-
-    </div>
-
-    <ul class="findings-list">
-
-      @for (
-        limitation of current().limitations;
-        track limitation
-      ) {
-
-        <li>{{ limitation }}</li>
-
-      }
-
-    </ul>
-
-    <div class="info-note">
-
-      Multi-dataset statistical comparisons are reserved
-      for the group-level evaluation.
-
-    </div>
-
-  </article>
-
-  <div class="disclaimer">
-
-    <strong>Research use only</strong>
-
-    <p>
-      All results are derived from experimental dataset
-      evaluations. This application is not intended
-      for clinical diagnosis or treatment decisions.
-    </p>
-
-  </div>
-
-</section>
+}

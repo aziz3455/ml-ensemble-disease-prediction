@@ -22,6 +22,11 @@ class StudyTests(unittest.TestCase):
                 self.assertFalse(set(split["dev_idx"]) & set(split["test_idx"]))
                 self.assertEqual(config["nav_group"], group)
                 self.assertEqual(len(config["features"]), count)
+                report = results["holdout"]
+                names = {row["name"] for row in report["benchmark"]}
+                self.assertEqual(len(names), 17 if key == "d4" else 16)
+                self.assertEqual(names, {row["name"] for row in report["alternate_benchmark"]})
+                self.assertEqual(config["summary"]["benchmark_count"], len(names))
                 weights = results["holdout"]["weights"]
                 self.assertEqual(set(weights), {"Logistic regression", "CatBoost", "TabPFN"})
                 self.assertAlmostEqual(sum(weights.values()), 1)

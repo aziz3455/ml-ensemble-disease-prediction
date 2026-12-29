@@ -1,5 +1,9 @@
+import { NotebookBenchmark } from '../module/notebook-benchmark';
+import { ModuleTabs, Tab } from '../module/module-tabs';
+import { benchmarks } from './benchmarks';
 import {
   Component,
+  input,
   signal,
   computed
 } from '@angular/core';
@@ -52,13 +56,15 @@ interface DatasetResearch {
 @Component({
   selector: 'app-research',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, ModuleTabs, NotebookBenchmark],
   templateUrl: './research.html',
   styleUrl: './research.css'
 })
 export class Research {
 
-  selectedDataset = signal<DatasetId>('D15');
+  selectedDataset = input.required<DatasetId>();
+  tab = signal<Tab>('predict');
+  benchmarks = benchmarks;
 
   selectedMetric = signal<Metric>('f1');
 
@@ -84,7 +90,7 @@ export class Research {
       testSize: 1986,
       classes: 7,
 
-      bestCV: 'Optimized Bagged ELM with decision adjustment',
+      bestCV: 'Optimized Bagged ELM · adjusted decision (69.09% pooled macro F1)',
 
       deployedModel: 'Optimized Bagged ELM',
 

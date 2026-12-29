@@ -33,6 +33,7 @@ export interface ModuleSummary {
   n_features: number;
   n_classes: number;
   n_models: number;
+  benchmark_count?: number;
   deployed_model: string;
   accuracy: number | null;
   f1: number | null;
@@ -131,12 +132,21 @@ export interface HoldoutModel {
   roc: [number, number][];
 }
 
+export interface BenchmarkRow extends HoldoutMetrics {
+  name: string;
+  family?: string;
+  ap?: number;
+}
+
 export interface HoldoutReport {
+  benchmark_label?: string;
+  alternate_label?: string;
+  alternate_benchmark?: BenchmarkRow[];
   benchmark_note?: string;
   weights?: Record<string, number>;
   threshold_goal?: string;
   test_n: number;
-  benchmark: (HoldoutMetrics & { name: string; family: string })[];
+  benchmark: BenchmarkRow[];
 }
 
 export interface ModuleResults {

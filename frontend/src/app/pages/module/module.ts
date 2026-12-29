@@ -1,3 +1,4 @@
+import { ModuleTabs, Tab } from './module-tabs';
 import {
   Component,
   inject,
@@ -25,7 +26,6 @@ import {
   Family
 } from '../../services/modules';
 
-type Tab = 'predict' | 'compare' | 'data';
 
 const FAMILY_LABEL: Record<string, string> = {
   bagging: 'Bagging',
@@ -52,7 +52,7 @@ const FAMILY_COLOR: Record<string, string> = {
 @Component({
   selector: 'app-module-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, HoldoutComparison],
+  imports: [FormsModule, RouterLink, HoldoutComparison, ModuleTabs],
   templateUrl: './module.html',
   styleUrl: './module.css'
 })
@@ -442,9 +442,6 @@ export class ModulePage implements OnInit {
 
   // ------------------------------------------------------------------ actions
 
-  setTab(tab: Tab) {
-    this.tab.set(tab);
-  }
 
   setFeature(name: string, value: number | string | null) {
 

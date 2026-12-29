@@ -16,14 +16,16 @@
     </p>
 
     <div class="tags">
-      <span>Extra Trees</span>
+      <span>366 observations</span>
       <span>34 features</span>
       <span>6 classes</span>
-      <span>Tabular classification</span>
+      <span>22 benchmark models</span>
+      <span>Deployed: Extra Trees</span>
     </div>
 
   </div>
 
+  <app-research selectedDataset="D16">
   @if (error()) {
 
     <div class="error-message" role="alert">
@@ -60,29 +62,20 @@
 
         </div>
 
+        <span class="example-label">Load a held-out UCI observation</span>
         <div class="form-toolbar">
-
-          <button class="example-button"
-                  [disabled]="loading()"
-                  (click)="loadExample()">
-            Load example
-          </button>
-
-          <button class="secondary-button"
-                  [disabled]="loading()"
-                  (click)="reset()">
-            Reset
-          </button>
-
+          @for (item of examples; track item.row) {
+            <button class="example-button" [disabled]="loading()" (click)="loadExample(item)">
+              Test row {{ item.row }}
+            </button>
+          }
+          <button class="secondary-button" [disabled]="loading()" (click)="reset()">Reset</button>
         </div>
-
-        @if (exampleLoaded()) {
-
+        @if (example(); as item) {
           <div class="example-notice">
-            Held-out test example (UCI Dermatology, row 24).
-            Expected class: Lichen planus.
+            Test row {{ item.row }} · Recorded class: <strong>{{ item.label }}</strong>.
+            Selected from correctly classified test rows.
           </div>
-
         }
 
         <div class="completion">
@@ -407,7 +400,7 @@
             </p>
 
             <small>
-              Use Load example to test a dataset observation.
+              Select a test row to try a held-out observation.
             </small>
 
           </div>
@@ -432,4 +425,5 @@
 
   }
 
+  </app-research>
 </section>

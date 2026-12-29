@@ -62,27 +62,10 @@
   }
 </div>
 @if (data.holdout.benchmark.length) {
-<article>
-  <h2>Notebook benchmark · {{ data.holdout.benchmark.length }} models</h2>
-  @if (data.holdout.benchmark_note; as note) {
-    <p>{{ note }}</p>
-  } @else {
-  <p>Original test results, ranked by F1. The notebook used this split to compare models,
-    so it is not an independent final evaluation. D2 overlaps with D1.</p>
-  }
-  <div class="scroll">
-    <table>
-      <thead><tr><th>Model</th><th>Family</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr></thead>
-      <tbody>
-        @for (m of data.holdout.benchmark; track m.name) {
-          <tr><th>{{ m.name }}</th><td>{{ m.family }}</td>
-            @for (value of [m.accuracy, m.precision, m.recall, m.f1, m.auc]; track $index) {
-              <td>{{ value | number:'1.3-3' }}</td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</article>
+  <app-notebook-benchmark
+    [rows]="data.holdout.benchmark"
+    [label]="data.holdout.benchmark_label"
+    [alternate]="data.holdout.alternate_benchmark"
+    [alternateLabel]="data.holdout.alternate_label"
+    [note]="data.holdout.benchmark_note ?? 'Original test results, ranked by F1. The notebook used this split to compare models, so it is not an independent final evaluation. D2 overlaps with D1.'" />
 }

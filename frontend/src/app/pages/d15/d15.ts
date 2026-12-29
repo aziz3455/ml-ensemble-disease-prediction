@@ -1,3 +1,6 @@
+import { HttpClient } from '@angular/common/http';
+import { Research } from '../research/research';
+import { examples } from './examples';
 import {
   Component,
   inject,
@@ -22,14 +25,18 @@ import {
   selector: 'app-d15',
   standalone: true,
   imports: [
+    Research,
     FormsModule,
     DecimalPipe,
     RouterLink
   ],
   templateUrl: './d15.html',
-  styleUrl: './d15.css'
+  styleUrls: ['./d15.css', '../research/examples.css']
 })
 export class D15 implements OnInit, OnDestroy {
+
+  readonly examples = examples;
+  example = signal<typeof examples[number] | null>(null);
 
   private api = inject(ApiService);
   private destroyRef = inject(DestroyRef);
@@ -42,6 +49,9 @@ export class D15 implements OnInit, OnDestroy {
   error = signal('');
 
   imagePreview = signal<string | null>(null);
+
+  private http = inject(HttpClient);
+  loadingExample = signal(false);
 
   selectedFile: File | null = null;
 
@@ -74,6 +84,37 @@ export class D15 implements OnInit, OnDestroy {
           );
         }
 
+      });
+  }
+
+  exampleLabel() {
+    return this.schema()?.classes.find(c => c.id === this.example()?.dx)?.name;
+  }
+
+  loadExample(example: typeof examples[number], input: HTMLInputElement) {
+    this.reset(input);
+    this.loadingExample.set(true);
+    const name = example.id + '.jpg';
+    this.http.get('ham-examples/' + name, { responseType: 'blob' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: image => {
+          this.loadingExample.set(false);
+          if (image.type !== 'image/jpeg') {
+            this.error.set('Example image unavailable. Try another example or upload a file.');
+            return;
+          }
+          this.selectedFile = new File([image], name, { type: image.type });
+          this.imagePreview.set(URL.createObjectURL(image));
+          this.age = example.age;
+          this.sex = example.sex;
+          this.localization = example.localization;
+          this.example.set(example);
+        },
+        error: () => {
+          this.loadingExample.set(false);
+          this.error.set('Could not load the example. Try again or upload a file.');
+        }
       });
   }
 
@@ -113,6 +154,12 @@ export class D15 implements OnInit, OnDestroy {
 
   clearImage() {
 
+    if (this.example()) {
+      this.age = null;
+      this.sex = 'unknown';
+      this.localization = 'unknown';
+      this.example.set(null);
+    }
     const previousUrl = this.imagePreview();
 
     if (previousUrl) {

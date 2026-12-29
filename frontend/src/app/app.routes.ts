@@ -3,7 +3,6 @@ import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { D15 } from './pages/d15/d15';
 import { D16 } from './pages/d16/d16';
-import { Research } from './pages/research/research';
 import { ModulePage } from './pages/module/module';
 
 export const routes: Routes = [
@@ -29,8 +28,8 @@ export const routes: Routes = [
   },
   {
     path: 'research',
-    component: Research,
-    title: 'DermaAI | Research'
+    redirectTo: 'd15',
+    pathMatch: 'full'
   },
   {
     path: '**',

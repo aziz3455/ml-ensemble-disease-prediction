@@ -20,11 +20,7 @@ import { ModulesService, ModuleSummary } from '../../services/modules';
         <span class="eyebrow">GROUP DATASETS · TABULAR DATA</span>
         <h2>Model comparison on the group's datasets</h2>
         <p>
-          D1 and D2 include a 12-model notebook benchmark. D8–D10 compare two live models with an 18-model notebook benchmark.
-          D4 and D11 compare three classifiers and their blend.
-          The kidney modules compare 16 models. The liver modules also include
-          three neural network approaches. Open a module to see its evaluation
-          protocol, results and examples.
+          Open a dataset to try a prediction, compare its notebook models and review the evaluation method.
         </p>
       </div>
 
@@ -52,7 +48,12 @@ import { ModulesService, ModuleSummary } from '../../services/modules';
                 <span>{{ item.deployed_model }}</span>
                 <span>{{ item.n_features }} features</span>
                 <span>{{ item.n_classes }} classes</span>
-                <span>{{ item.n_models }} models compared</span>
+                @if (item.benchmark_count) {
+                  <span>{{ item.n_models }} live models</span>
+                  <span>{{ item.benchmark_count }} benchmark models</span>
+                } @else {
+                  <span>{{ item.n_models }} models compared</span>
+                }
               </div>
 
               <div class="metrics">

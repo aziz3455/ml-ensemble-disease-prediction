@@ -40,36 +40,18 @@
         }
         <span>{{ config.summary.n_features }} features</span>
         <span>{{ config.summary.n_classes }} classes</span>
-        <span>{{ config.summary.n_models }} models compared</span>
+        @if (config.summary.benchmark_count) {
+          <span>{{ config.summary.n_models }} live models</span>
+          <span>{{ config.summary.benchmark_count }} benchmark models</span>
+        } @else {
+          <span>{{ config.summary.n_models }} models compared</span>
+        }
         <span>Deployed: {{ config.deployed_model }}</span>
       </div>
 
     </div>
 
-    <div class="tabs" role="tablist">
-
-      <button role="tab"
-              [class.active]="tab() === 'predict'"
-              [attr.aria-selected]="tab() === 'predict'"
-              (click)="setTab('predict')">
-        Predict
-      </button>
-
-      <button role="tab"
-              [class.active]="tab() === 'compare'"
-              [attr.aria-selected]="tab() === 'compare'"
-              (click)="setTab('compare')">
-        Model comparison
-      </button>
-
-      <button role="tab"
-              [class.active]="tab() === 'data'"
-              [attr.aria-selected]="tab() === 'data'"
-              (click)="setTab('data')">
-        Data &amp; method
-      </button>
-
-    </div>
+    <app-module-tabs [(tab)]="tab" />
 
     <!-- ============================== PREDICT ============================== -->
 
@@ -548,7 +530,7 @@
           <div class="panel-heading">
 
             <span class="step-number">01</span>
-            <h2>The {{ res.models.length }} models, side by side</h2>
+            <h2>Notebook benchmark · {{ res.models.length }} models</h2>
 
           </div>
 

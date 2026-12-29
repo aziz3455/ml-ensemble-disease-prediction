@@ -1,10 +1,11 @@
+import { NotebookBenchmark } from './notebook-benchmark';
 import { Component, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { HoldoutResults } from '../../services/modules';
 
 @Component({
   selector: 'app-holdout-comparison',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, NotebookBenchmark],
   templateUrl: './holdout-comparison.html',
   styles: [`
     :host { display:grid; gap:22px; color:var(--navy); }

@@ -1,0 +1,315 @@
+{
+  "benchmark": [
+    {
+      "name": "Logistic Regression (baseline)",
+      "accuracy": 0.741,
+      "precision": 0.664,
+      "recall": 0.416,
+      "f1": 0.505,
+      "auc": 0.805,
+      "ap": 0.684
+    },
+    {
+      "name": "Heterogeneous Stacking",
+      "accuracy": 0.749,
+      "precision": 0.69,
+      "recall": 0.442,
+      "f1": 0.528,
+      "auc": 0.787,
+      "ap": 0.67
+    },
+    {
+      "name": "Extra Trees",
+      "accuracy": 0.745,
+      "precision": 0.717,
+      "recall": 0.392,
+      "f1": 0.489,
+      "auc": 0.784,
+      "ap": 0.653
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.715,
+      "precision": 0.606,
+      "recall": 0.443,
+      "f1": 0.497,
+      "auc": 0.776,
+      "ap": 0.662
+    },
+    {
+      "name": "CatBoost",
+      "accuracy": 0.728,
+      "precision": 0.623,
+      "recall": 0.441,
+      "f1": 0.51,
+      "auc": 0.773,
+      "ap": 0.671
+    },
+    {
+      "name": "Random Subspace",
+      "accuracy": 0.72,
+      "precision": 0.585,
+      "recall": 0.457,
+      "f1": 0.507,
+      "auc": 0.772,
+      "ap": 0.627
+    },
+    {
+      "name": "Classical Stacking",
+      "accuracy": 0.732,
+      "precision": 0.658,
+      "recall": 0.429,
+      "f1": 0.508,
+      "auc": 0.769,
+      "ap": 0.658
+    },
+    {
+      "name": "Two-Level Stacking (nested)",
+      "accuracy": 0.74,
+      "precision": 0.676,
+      "recall": 0.442,
+      "f1": 0.523,
+      "auc": 0.761,
+      "ap": 0.64
+    },
+    {
+      "name": "Classical Bagging",
+      "accuracy": 0.716,
+      "precision": 0.58,
+      "recall": 0.496,
+      "f1": 0.522,
+      "auc": 0.759,
+      "ap": 0.601
+    },
+    {
+      "name": "Log-loss boosted stumps (LogitBoost approximation)",
+      "accuracy": 0.716,
+      "precision": 0.616,
+      "recall": 0.429,
+      "f1": 0.491,
+      "auc": 0.752,
+      "ap": 0.654
+    },
+    {
+      "name": "AdaBoost",
+      "accuracy": 0.724,
+      "precision": 0.642,
+      "recall": 0.428,
+      "f1": 0.494,
+      "auc": 0.752,
+      "ap": 0.63
+    },
+    {
+      "name": "Dagging (disjoint chunks)",
+      "accuracy": 0.728,
+      "precision": 0.597,
+      "recall": 0.508,
+      "f1": 0.544,
+      "auc": 0.743,
+      "ap": 0.568
+    },
+    {
+      "name": "LightGBM",
+      "accuracy": 0.724,
+      "precision": 0.623,
+      "recall": 0.468,
+      "f1": 0.525,
+      "auc": 0.735,
+      "ap": 0.624
+    },
+    {
+      "name": "XGBoost",
+      "accuracy": 0.728,
+      "precision": 0.62,
+      "recall": 0.52,
+      "f1": 0.551,
+      "auc": 0.728,
+      "ap": 0.584
+    },
+    {
+      "name": "Classical Boosting (Gradient Boosting)",
+      "accuracy": 0.691,
+      "precision": 0.525,
+      "recall": 0.479,
+      "f1": 0.497,
+      "auc": 0.705,
+      "ap": 0.619
+    },
+    {
+      "name": "Decision Tree (single)",
+      "accuracy": 0.711,
+      "precision": 0.551,
+      "recall": 0.586,
+      "f1": 0.565,
+      "auc": 0.679,
+      "ap": 0.457
+    },
+    {
+      "name": "Lazy baseline (always majority)",
+      "accuracy": 0.678,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "auc": 0.5,
+      "ap": 0.322
+    }
+  ],
+  "benchmark_label": "Raw · 11 features",
+  "alternate_label": "Clinical · 15 features",
+  "alternate_benchmark": [
+    {
+      "name": "Logistic Regression (baseline)",
+      "accuracy": 0.732,
+      "precision": 0.617,
+      "recall": 0.456,
+      "f1": 0.514,
+      "auc": 0.819,
+      "ap": 0.705
+    },
+    {
+      "name": "Heterogeneous Stacking",
+      "accuracy": 0.749,
+      "precision": 0.665,
+      "recall": 0.455,
+      "f1": 0.534,
+      "auc": 0.802,
+      "ap": 0.679
+    },
+    {
+      "name": "Extra Trees",
+      "accuracy": 0.786,
+      "precision": 0.72,
+      "recall": 0.586,
+      "f1": 0.629,
+      "auc": 0.794,
+      "ap": 0.659
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.753,
+      "precision": 0.642,
+      "recall": 0.573,
+      "f1": 0.598,
+      "auc": 0.793,
+      "ap": 0.652
+    },
+    {
+      "name": "Classical Stacking",
+      "accuracy": 0.724,
+      "precision": 0.622,
+      "recall": 0.417,
+      "f1": 0.491,
+      "auc": 0.787,
+      "ap": 0.663
+    },
+    {
+      "name": "CatBoost",
+      "accuracy": 0.728,
+      "precision": 0.609,
+      "recall": 0.468,
+      "f1": 0.523,
+      "auc": 0.783,
+      "ap": 0.677
+    },
+    {
+      "name": "Two-Level Stacking (nested)",
+      "accuracy": 0.753,
+      "precision": 0.716,
+      "recall": 0.443,
+      "f1": 0.534,
+      "auc": 0.778,
+      "ap": 0.669
+    },
+    {
+      "name": "Classical Bagging",
+      "accuracy": 0.753,
+      "precision": 0.649,
+      "recall": 0.532,
+      "f1": 0.581,
+      "auc": 0.776,
+      "ap": 0.632
+    },
+    {
+      "name": "Log-loss boosted stumps (LogitBoost approximation)",
+      "accuracy": 0.732,
+      "precision": 0.628,
+      "recall": 0.456,
+      "f1": 0.519,
+      "auc": 0.768,
+      "ap": 0.661
+    },
+    {
+      "name": "AdaBoost",
+      "accuracy": 0.711,
+      "precision": 0.598,
+      "recall": 0.454,
+      "f1": 0.501,
+      "auc": 0.757,
+      "ap": 0.647
+    },
+    {
+      "name": "Dagging (disjoint chunks)",
+      "accuracy": 0.757,
+      "precision": 0.662,
+      "recall": 0.52,
+      "f1": 0.58,
+      "auc": 0.757,
+      "ap": 0.562
+    },
+    {
+      "name": "Random Subspace",
+      "accuracy": 0.707,
+      "precision": 0.568,
+      "recall": 0.428,
+      "f1": 0.468,
+      "auc": 0.756,
+      "ap": 0.582
+    },
+    {
+      "name": "XGBoost",
+      "accuracy": 0.728,
+      "precision": 0.624,
+      "recall": 0.481,
+      "f1": 0.529,
+      "auc": 0.754,
+      "ap": 0.632
+    },
+    {
+      "name": "Classical Boosting (Gradient Boosting)",
+      "accuracy": 0.711,
+      "precision": 0.581,
+      "recall": 0.507,
+      "f1": 0.526,
+      "auc": 0.746,
+      "ap": 0.636
+    },
+    {
+      "name": "LightGBM",
+      "accuracy": 0.728,
+      "precision": 0.625,
+      "recall": 0.519,
+      "f1": 0.547,
+      "auc": 0.731,
+      "ap": 0.587
+    },
+    {
+      "name": "Decision Tree (single)",
+      "accuracy": 0.69,
+      "precision": 0.514,
+      "recall": 0.558,
+      "f1": 0.533,
+      "auc": 0.656,
+      "ap": 0.438
+    },
+    {
+      "name": "Lazy baseline (always majority)",
+      "accuracy": 0.678,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "auc": 0.5,
+      "ap": 0.322
+    }
+  ],
+  "benchmark_note": "Saved notebook means across five development folds, ranked by ROC-AUC. These are not the four live models’ test scores."
+}

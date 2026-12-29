@@ -1,3 +1,5 @@
+import { Research } from '../research/research';
+import { examples } from './examples';
 import {
   Component,
   inject,
@@ -22,14 +24,18 @@ import {
   selector: 'app-d16',
   standalone: true,
   imports: [
+    Research,
     FormsModule,
     DecimalPipe,
     RouterLink
   ],
   templateUrl: './d16.html',
-  styleUrl: './d16.css'
+  styleUrls: ['./d16.css', '../research/examples.css']
 })
 export class D16 implements OnInit {
+
+  readonly examples = examples;
+  example = signal<typeof examples[number] | null>(null);
 
   private api = inject(ApiService);
   private destroyRef = inject(DestroyRef);
@@ -43,7 +49,6 @@ export class D16 implements OnInit {
   schemaLoading = signal(false);
   error = signal('');
 
-  exampleLoaded = signal(false);
 
   ordinalValues = [0, 1, 2, 3];
 
@@ -191,7 +196,7 @@ export class D16 implements OnInit {
     }));
 
     this.result.set(null);
-    this.exampleLoaded.set(false);
+    this.example.set(null);
     this.error.set('');
   }
 
@@ -223,53 +228,15 @@ export class D16 implements OnInit {
 
     this.features.set(empty);
     this.result.set(null);
-    this.exampleLoaded.set(false);
+    this.example.set(null);
     this.error.set('');
   }
 
-  loadExample() {
-
-    const example: Record<string, number | null> = {
-      "erythema": 2,
-      "scaling": 2,
-      "definite-borders": 2,
-      "itching": 3,
-      "koebner phenomenon": 2,
-      "polygonal papules": 2,
-      "follicular papules": 0,
-      "oral-mucosal involvement": 2,
-      "knee elbow involvement": 0,
-      "scalp involvement": 0,
-      "family history": 0,
-      "melanin incontinence": 3,
-      "eosinophils in the infiltrate": 2,
-      "pnl infiltrate": 0,
-      "fibrosis of the papillary dermis": 0,
-      "exocytosis": 0,
-      "acanthosis": 2,
-      "hyperkeratosis": 1,
-      "parakeratosis": 1,
-      "clubbing of the rete ridges": 0,
-      "elongation of the rete ridges": 0,
-      "thinning of the suprapapillary epidermis": 0,
-      "spongiform pustule": 0,
-      "munro microabcess": 0,
-      "focal hypergranulosis": 3,
-      "disappearance of the granular layer": 0,
-      "vacuolisation and damage of the basal layer": 3,
-      "spongiosis": 0,
-      "saw-tooth appearance of retes": 2,
-      "follicular horn plug": 0,
-      "perifollicular parakeratosis": 0,
-      "inflammatory monoluclear infiltrate": 2,
-      "band-like infiltrate": 3,
-      "age": 44
-    };
-
-    this.features.set(example);
+  loadExample(example: typeof examples[number]) {
+    this.features.set({ ...example.values });
     this.result.set(null);
     this.error.set('');
-    this.exampleLoaded.set(true);
+    this.example.set(example);
   }
 
   analyze() {

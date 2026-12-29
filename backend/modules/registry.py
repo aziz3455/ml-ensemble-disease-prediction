@@ -56,6 +56,10 @@ class Module:
         self.results: dict[str, Any] | None = (
             json.loads(results_path.read_text(encoding="utf-8")) if results_path.is_file() else None
         )
+        if self.results and self.meta.get("builder", {}).get("type") == "study":
+            benchmark = folder / "benchmark.json"
+            if benchmark.is_file():
+                self.results["holdout"].update(json.loads(benchmark.read_text(encoding="utf-8")))
         self._models: dict[str, Any] | None = None
         self._lock = threading.Lock()
         self.features: list[dict[str, Any]] = self.meta["features"]
@@ -214,6 +218,7 @@ class Module:
             "n_features": len(self.features),
             "n_classes": len(self.meta["classes"]),
             "n_models": len(r.get("models", [])),
+            "benchmark_count": len(r.get("holdout", {}).get("benchmark", [])),
             "deployed_model": self.meta["deployed_model"],
             "accuracy": accuracy,
             "f1": f1,

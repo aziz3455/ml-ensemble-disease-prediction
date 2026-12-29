@@ -16,14 +16,16 @@
     </p>
 
     <div class="tags">
-      <span>PanDerm-Base</span>
-      <span>Bagged ELM</span>
-      <span>Temperature Scaling</span>
-      <span>GPU / CPU inference</span>
+      <span>10,013 images</span>
+      <span>PanDerm + metadata</span>
+      <span>7 classes</span>
+      <span>22 benchmark models</span>
+      <span>Deployed: Optimized Bagged ELM</span>
     </div>
 
   </div>
 
+  <app-research selectedDataset="D15">
   @if (error()) {
     <div class="error-message" role="alert">
       {{ error() }}
@@ -56,7 +58,27 @@
 
       <form (ngSubmit)="analyze()">
 
-        <fieldset [disabled]="loading() || !schema()">
+        <fieldset [disabled]="loading() || loadingExample() || !schema()">
+          <span class="example-label">Load a held-out image and its metadata</span>
+          <div class="form-toolbar">
+            @for (item of examples; track item.id) {
+              <button type="button" class="example-button" (click)="loadExample(item, fileInput)">
+                {{ item.id }}
+              </button>
+            }
+          </div>
+          @if (loadingExample()) {
+            <p role="status">Loading image…</p>
+          } @else if (example(); as item) {
+            <div class="example-notice">
+              HAM10000 · Recorded class: <strong>{{ exampleLabel() }}</strong>.
+              @if (age === item.age && sex === item.sex && localization === item.localization) {
+                Selected from correctly classified test images.
+              } @else {
+                Metadata changed from the original test case.
+              }
+            </div>
+          }
 
           <label class="field-label">
             Skin lesion image
@@ -379,4 +401,5 @@
 
   </div>
 
+  </app-research>
 </section>

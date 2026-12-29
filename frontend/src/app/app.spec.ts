@@ -26,6 +26,7 @@ describe('App', () => {
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
       const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('nav a[href="/research"]')).toBeNull();
       expect(el.querySelector('.api-status')?.textContent).toContain(label);
       for (const path of ['/d15', '/d16', '/module/d1', '/module/d2', '/module/d4', '/module/d11', '/module/fusion', '/module/d5']) {
         expect(el.querySelector('a[href="' + path + '"]')).toBeTruthy();
