@@ -2,11 +2,14 @@
 
 ## DermaAI — ensemble learning research prototype
 
-Angular 21 and FastAPI expose three disease groups. Each dataset has its own prediction pipeline.
+Angular 21 and FastAPI expose five disease groups. Each dataset has its own prediction pipeline.
 
 | Menu | Pages | Inference |
 | --- | --- | --- |
 | Skin | D15 HAM10000, D16 UCI Dermatology | Frozen PanDerm + Bagged ELM, Extra Trees (Joblib) |
+| Heart | D1 combined cohorts, D2 Cleveland | Logistic regression and classic stacking (Joblib), 12-model notebook benchmark |
+| Heart | D4 Heart failure follow-up mortality | Logistic regression, CatBoost, TabPFN 3.5 and SLSQP |
+| Eye | D11 Diabetic retinopathy | Same model families, retinal measurements only |
 | Kidney | Fusion D12+D13, D14 | Shared module registry, 16 models each |
 | Liver | D5 BUPA, D6 ILPD, D7 HCC/ICC | Shared module registry, 19 models each |
 
@@ -22,7 +25,7 @@ HAM10000 cannot be excluded.
 ### Portable start (CPU)
 
 Use Git and a recent Docker Desktop or Docker Engine with Compose v2.30+
-and Linux containers. Use a trusted checkout containing both Joblib bundles.
+and Linux containers. Use a trusted checkout containing all Joblib bundles.
 
 ~~~sh
 git clone -b interface https://github.com/aziz3455/ml-ensemble-disease-prediction.git
@@ -33,7 +36,7 @@ docker compose up --build
 Open [DermaAI](http://localhost:4200) and [API health](http://localhost:4200/api/health).
 First build requires internet and space for the Python and Node images.
 No manual dataset download, notebook, virtual environment or GPU is needed.
-The Skin classifiers are never retrained. The other modules use their included
+Skin, D1 and D2 use saved pipelines without retraining on startup. D4 and D11 use saved components plus a TabPFN worker initialized on first use. Kidney and Liver use their included
 CSV files and saved settings to fit models in the background on a cache miss.
 Their examples may be training observations. The reported research results
 come from results.json, not these live predictions. Their ignored .cache folders
@@ -44,6 +47,98 @@ Angular is built with npm ci and served by Nginx. Nginx proxies /api to the
 backend on port 8000 inside Compose. FastAPI loads each Joblib bundle separately.
 One persistent PyTorch worker starts on demand; image requests are serialized
 to bound GPU memory. D16 remains available if D15 cannot initialize.
+
+### Heart disease (D1 and D2)
+
+Open [D1](http://localhost:4200/module/d1) or [D2](http://localhost:4200/module/d2).
+Load a test row and classify it to see both models. The primary prediction is
+logistic regression at 0.50. The experimental F2 cutoff is shown separately;
+it reduces missed positives while increasing false alarms. Neither the scores
+nor the cutoffs have clinical validation.
+
+| Dataset | Train / test | Logistic F1 | Classic stacking F1 | F2 cutoff | Misses / false alarms at 0.50 → F2 |
+| --- | --- | --- | --- | --- | --- |
+| D1 | 734 / 184 | 0.903 | 0.902 | 0.20 | 9 / 11 → 4 / 31 |
+| D2 | 241 / 61 | 0.815 | 0.792 | 0.23 | 6 / 4 → 1 / 11 |
+
+The team notebook (`mlprojet_version_finalefrr-1.ipynb`, sections 4–8) supplied
+the protocol and the two original 12-model tables in `benchmark.json`.
+Only the two live models per dataset are refitted by the script below.
+The comparison page distinguishes these regenerated results from the notebook.
+The notebook selected models using test F1, so these are exploratory scores.
+
+The semicolon-delimited inputs are copies of `heart_statlog_cleveland_hungary_final.csv`
+(D1) and `heartd2.csv` (D2). D3 duplicates D2 after cleaning. D2's target is
+inverted once during training so that **1 means disease present** in both modules.
+All 302 cleaned D2 rows match D1 on shared features after recoding; do not
+pool the datasets or treat their results as independent validation.
+Use the dataset-specific form options (codes differ), and leave unknown optional
+fields empty rather than entering a placeholder. The pipelines derive the heart
+rate ratio, pressure and cholesterol categories and D1 missing cholesterol flag.
+
+To regenerate with the project's pinned backend environment, from the repository root:
+
+~~~sh
+docker compose run --rm --no-deps -v ./backend:/app backend python -B train_heart.py
+~~~
+
+Alternatively run `python train_heart.py` from `backend` with the pinned core
+requirements. This replaces each heart module's `heart.joblib` and `results.json`.
+Rebuild the application afterward. The split is stratified (seed 42), examples
+are excluded from fitting, and the F2 grid uses five-fold out-of-fold training
+probabilities. The classic stack follows the notebook: logistic regression,
+KNN, SVC, Gaussian NB and a decision tree feed a logistic meta-classifier.
+Use the supplied scikit-learn version for these trusted bundles.
+
+### D4 and D11 · Super Learners
+
+[Heart failure](http://localhost:4200/module/d4) predicts the recorded outcome
+during variable follow-up, **not** heart disease presence or risk at a fixed
+horizon. The 11 inputs exclude follow-up time. [Retinopathy](http://localhost:4200/module/d11)
+uses 19 precomputed Debrecen measurements, not retinal image uploads. Load a
+held-out row in each form. All scores are research comparisons, not diagnoses.
+
+| Dataset | Development / test | LR / CatBoost / TabPFN weights | Test ROC-AUC | Test F1 at 0.50 |
+| --- | --- | --- | --- | --- |
+| D4 | 239 / 60 | 0 / 0 / 100% | 0.786 | 0.424 |
+| D11 | 916 / 230 | 11.5 / 0 / 88.5% | 0.875 | 0.803 |
+
+These are regenerated results. D4 uses the notebook's final settings,
+three local tuning folds, sigmoid-calibrated LR and CatBoost, and raw TabPFN.
+The default test metrics match the saved notebook; the regenerated 95%-recall
+cutoff is about 0.111 rather than 0.109. D4's holdout has been examined before.
+D11 had no saved execution outputs. It uses development-only group ablation,
+five outer folds, three inner folds, 20 Optuna trials per tuned classifier,
+and raw probabilities as in the notebook conclusion. The ablation used the
+whole development set, so inner comparisons are not independent of that step.
+SLSQP minimizes log loss on development predictions, not test outcomes.
+The 95% development recall target does not guarantee 95% test recall.
+
+**Runtime.** Docker isolates scikit-learn 1.8.0 for TabPFN from the API's
+1.10.0. The [Prior Labs model](https://huggingface.co/Prior-Labs/tabpfn_3_5)
+is downloaded on first use (~876 MB), verified by SHA-256 and cached alongside
+PanDerm in the assets volume. No token is embedded. For offline use, put
+`tabpfn-v3.5-20260909.safetensors` in that volume and set `TABPFN_DOWNLOAD=0`.
+If unavailable, the request fails explicitly rather than substituting another
+classifier. The worker keeps one fitted cohort in memory. Cached single-row inference can differ slightly from batch scores due to numerical precision. The notebook's CPU
+estimator counts (D4: 2; D11: 2 inner, 4 final) stay fixed even on CUDA.
+The model weights stay outside Git. Use the upstream model under its terms.
+
+**Reproduction.** The supplied clean Parquet data and split indices come
+from the team's EDA notebooks. The original modeling notebooks are not needed.
+`tabpfn.json` stores fold selections and predictions for training and evaluation;
+live inference fits on development rows and processes the submitted values.
+Run from the repository root after building the backend:
+
+~~~sh
+docker compose run --rm --no-deps -v ./backend:/app backend sh -c 'PYTHONPATH=/opt/pfn python train_tabpfn.py'
+docker compose run --rm --no-deps -v ./backend:/app backend sh -c 'pip install -r requirements-study.txt && python train_studies.py --tune'
+~~~
+
+Skip the first command to reuse saved TabPFN outputs. Omit `--tune` to reuse
+the saved Optuna settings. Rebuild afterward. Outside Docker, point
+`TABPFN_PYTHON` at an isolated Python with Torch, pandas, scikit-learn 1.8.0
+and the TabPFN requirements, and set `TABPFN_DIR` to the checkpoint directory.
 
 ### GPU and local demo
 

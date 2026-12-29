@@ -76,6 +76,7 @@ export interface ModuleDetail {
   sources: string[];
   features: ModuleFeature[];
   examples: ModuleExample[];
+  examples_held_out?: boolean;
   summary: ModuleSummary;
 }
 
@@ -110,7 +111,35 @@ export interface PairTest {
   p_holm: number;
 }
 
+export interface HoldoutMetrics {
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  auc: number;
+}
+
+export interface HoldoutScore extends HoldoutMetrics {
+  threshold: number;
+  confusion: number[][];
+}
+
+export interface HoldoutModel {
+  name: string;
+  test: HoldoutScore;
+  screening?: HoldoutScore;
+  roc: [number, number][];
+}
+
+export interface HoldoutReport {
+  weights?: Record<string, number>;
+  threshold_goal?: string;
+  test_n: number;
+  benchmark: (HoldoutMetrics & { name: string; family: string })[];
+}
+
 export interface ModuleResults {
+
   module: string;
   deployed_model: string;
   best_model: string;
@@ -146,6 +175,12 @@ export interface ModuleResults {
   importance: { feature: string; importance: number; sd: number }[];
 }
 
+export interface HoldoutResults extends Pick<ModuleResults, 'module' | 'dataset' | 'protocol' | 'deployed_model'> {
+  holdout: HoldoutReport;
+  models: HoldoutModel[];
+}
+
+
 export interface ModuleVote {
   name: string;
   family: Family | '';
@@ -154,6 +189,7 @@ export interface ModuleVote {
 }
 
 export interface ModulePrediction {
+  screening?: { threshold: number; class_id: number };
   module: string;
   dataset: string;
   model: string;
@@ -184,7 +220,7 @@ export class ModulesService {
   }
 
   results(id: string) {
-    return this.http.get<ModuleResults>(`${this.baseUrl}/${id}/results`);
+    return this.http.get<ModuleResults | HoldoutResults>(`${this.baseUrl}/${id}/results`);
   }
 
   predict(id: string, features: Record<string, number | null>) {

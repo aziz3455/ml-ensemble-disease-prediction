@@ -127,9 +127,13 @@
               {{ example.note }}
               Real class: <strong>{{ className(example.true_class) }}</strong>.
               <br>
+              @if (config.examples_held_out) {
+                This row was excluded from fitting both live models.
+              } @else {
               This row belongs to the training data, so the final model has
               already seen it: its probability below will look more confident
               than for a new case.
+              }
 
             </div>
 
@@ -166,8 +170,7 @@
               <p class="guide-text">
                 Leave the field empty. As during training, the model then
                 uses the median (or the most frequent value) of the
-                training data. The more fields you fill, the more reliable
-                the answer.
+                training data. Required fields cannot be left blank.
               </p>
 
             </div>
@@ -337,8 +340,13 @@
               <h3>Analyzing observation</h3>
 
               <p>
-                The first request may take a few seconds while the
-                {{ config.summary.n_models }} models are prepared.
+                @if (holdout()?.holdout?.weights) {
+                  On first use, TabPFN downloads a verified 876 MB model if it is not cached.
+                  This can take several minutes. Switching datasets also reloads the model.
+                } @else {
+                  The first request may take a few seconds while the
+                  {{ config.summary.n_models }} models are prepared.
+                }
               </p>
 
             </div>
@@ -358,13 +366,19 @@
               </div>
 
               <p>
-                Uncalibrated probability of
-                {{ prediction.model }}
+                {{ prediction.model }} · estimated class probability
               </p>
 
             </div>
 
-            @if (deployedResult(); as deployed) {
+            @if (prediction.screening; as alternative) {
+              <div class="reliability">
+                <strong>Experimental threshold comparison</strong>
+                <p>The main prediction uses 0.50. At the alternative cutoff ({{ alternative.threshold.toFixed(4) }}), {{ prediction.model }} predicts
+                  <b>{{ className(alternative.class_id) }}</b>.
+                  See Model comparison for missed positives and false alarms.</p>
+              </div>
+            } @else if (deployedResult(); as deployed) {
 
               <div class="reliability">
 
@@ -456,8 +470,8 @@
 
               <p>
                 Fill in the characteristics, or load a real row of the
-                dataset, to get the answer of the deployed model and of
-                the other {{ config.summary.n_models - 1 }} models.
+                dataset, to see the deployed prediction and
+                compare it with the other model predictions.
               </p>
 
               <small>
@@ -479,7 +493,9 @@
 
     @if (tab() === 'compare') {
 
-      @if (!results()) {
+      @if (holdout(); as study) {
+        <app-holdout-comparison [study]="study" />
+      } @else if (!results()) {
 
         <div class="panel">
           <p>No <code>results.json</code> found for this module yet.</p>
@@ -1177,7 +1193,7 @@
 
                 <div class="importance-track">
                   <div class="importance-fill"
-                       [style.width.%]="item.count / (results()?.dataset?.n ?? 1) * 100">
+                       [style.width.%]="item.count / (report()?.dataset?.n ?? 1) * 100">
                   </div>
                 </div>
 
@@ -1193,7 +1209,7 @@
 
             <h3 class="sub-title">
               Most incomplete variables
-              ({{ results()?.dataset?.missing_cells }} empty cells in total)
+              ({{ report()?.dataset?.missing_cells }} empty cells in total)
             </h3>
 
             @for (item of missingTable(); track item.label) {
@@ -1207,7 +1223,7 @@
                        [style.width.%]="item.share * 100"></div>
                 </div>
 
-                <strong>{{ pct(item.share, 0) }}</strong>
+                <strong>{{ pct(item.share, holdout() ? 1 : 0) }}</strong>
 
               </div>
 
@@ -1234,19 +1250,19 @@
 
           </div>
 
-          @if (results(); as res) {
+          @if (report(); as res) {
 
             <ol class="protocol">
               <li>
-                <b>Outer loop (honest score)</b>
+                <b>{{ holdout() ? 'Evaluation split' : 'Outer loop (honest score)' }}</b>
                 {{ res.protocol.outer }}.
               </li>
               <li>
-                <b>Inner loop (choosing hyperparameters)</b>
+                <b>{{ holdout() ? 'Training' : 'Inner loop (choosing hyperparameters)' }}</b>
                 {{ res.protocol.inner }}.
               </li>
               <li>
-                <b>Preprocessing, inside every fold</b>
+                <b>{{ holdout() ? 'Preprocessing' : 'Preprocessing, inside every fold' }}</b>
                 {{ res.protocol.preprocessing }}.
               </li>
               <li>

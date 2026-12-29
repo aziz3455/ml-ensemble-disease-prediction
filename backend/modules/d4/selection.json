@@ -1,0 +1,47 @@
+[
+  {
+    "Logistic regression": {
+      "feature_set": "clinical_flags",
+      "preprocessing": "Clip_1_99_plus_YeoJohnson",
+      "penalty": "l1",
+      "C": 0.09764823984329087,
+      "class_weight": null
+    },
+    "CatBoost": {
+      "feature_set": "all_new",
+      "depth": 4,
+      "learning_rate": 0.10848032862179931,
+      "l2_leaf_reg": 9.612255159445589
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "raw",
+      "preprocessing": "StandardScaler",
+      "penalty": "l1",
+      "C": 14.807999613690374,
+      "class_weight": "balanced"
+    },
+    "CatBoost": {
+      "feature_set": "clean_clinical",
+      "depth": 2,
+      "learning_rate": 0.01004085604814682,
+      "l2_leaf_reg": 14.854802363779816
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "clinical_flags",
+      "preprocessing": "RobustScaler",
+      "penalty": "l1",
+      "C": 2.0428195395589173,
+      "class_weight": "balanced"
+    },
+    "CatBoost": {
+      "feature_set": "clinical_pair",
+      "depth": 5,
+      "learning_rate": 0.07079749898012735,
+      "l2_leaf_reg": 6.504876603018341
+    }
+  }
+]

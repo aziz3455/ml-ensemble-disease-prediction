@@ -7,6 +7,7 @@ import {
   DestroyRef
 } from '@angular/core';
 
+import { HoldoutComparison } from './holdout-comparison';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,6 +18,7 @@ import {
   ModuleExample,
   ModuleFeature,
   ModuleResults,
+  HoldoutResults,
   ModelResult,
   ModulePrediction,
   Metric,
@@ -50,7 +52,7 @@ const FAMILY_COLOR: Record<string, string> = {
 @Component({
   selector: 'app-module-page',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, HoldoutComparison],
   templateUrl: './module.html',
   styleUrl: './module.css'
 })
@@ -63,6 +65,8 @@ export class ModulePage implements OnInit {
   moduleId = signal('');
   detail = signal<ModuleDetail | null>(null);
   results = signal<ModuleResults | null>(null);
+  holdout = signal<HoldoutResults | null>(null);
+  report = computed(() => this.holdout() ?? this.results());
   result = signal<ModulePrediction | null>(null);
 
   tab = signal<Tab>('predict');
@@ -335,7 +339,7 @@ export class ModulePage implements OnInit {
 
   missingTable = computed(() => {
 
-    const missing = this.results()?.dataset.missing_by_feature ?? {};
+    const missing = this.report()?.dataset.missing_by_feature ?? {};
 
     return Object.entries(missing)
       .map(([name, share]) => ({
@@ -348,7 +352,7 @@ export class ModulePage implements OnInit {
 
   classCounts = computed(() => {
 
-    const data = this.results()?.dataset;
+    const data = this.report()?.dataset;
     const classes = this.detail()?.classes ?? [];
 
     if (!data || classes.length < 2) {
@@ -380,10 +384,12 @@ export class ModulePage implements OnInit {
 
   load(id: string) {
 
+    this.loading.set(false);
     this.pageLoading.set(true);
     this.error.set('');
     this.detail.set(null);
     this.results.set(null);
+    this.holdout.set(null);
     this.result.set(null);
     this.tab.set('predict');
 
@@ -393,6 +399,7 @@ export class ModulePage implements OnInit {
 
         next: (config) => {
 
+          if (id !== this.moduleId()) return;
           this.detail.set(config);
           this.reset();
           this.pageLoading.set(false);
@@ -400,6 +407,7 @@ export class ModulePage implements OnInit {
 
         error: () => {
 
+          if (id !== this.moduleId()) return;
           this.error.set(
             'Unable to load this module. Is the backend running?'
           );
@@ -414,6 +422,11 @@ export class ModulePage implements OnInit {
 
         next: (data) => {
 
+          if (id !== this.moduleId()) return;
+          if ('holdout' in data) {
+            this.holdout.set(data);
+            return;
+          }
           this.results.set(data);
           this.selectedModel.set(data.deployed_model);
 
@@ -491,18 +504,21 @@ export class ModulePage implements OnInit {
 
     this.loading.set(true);
 
-    this.api.predict(this.moduleId(), this.features())
+    const id = this.moduleId();
+    this.api.predict(id, this.features())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
 
         next: (response) => {
 
+          if (id !== this.moduleId()) return;
           this.result.set(response);
           this.loading.set(false);
         },
 
         error: (response) => {
 
+          if (id !== this.moduleId()) return;
           const detail = response.error?.detail;
 
           this.error.set(

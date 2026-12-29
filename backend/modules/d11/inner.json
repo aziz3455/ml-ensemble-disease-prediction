@@ -1,0 +1,72 @@
+[
+  {
+    "Logistic regression": {
+      "feature_set": "raw",
+      "preprocessing": "Clip_1_99_plus_YeoJohnson",
+      "C": 34.74802926450328,
+      "penalty": "l1"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 3,
+      "learning_rate": 0.010500974737739283,
+      "l2_leaf_reg": 1.177002556262822
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "pruned_engineered",
+      "preprocessing": "StandardScaler",
+      "C": 0.3168258112011387,
+      "penalty": "l2"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 8,
+      "learning_rate": 0.020710189603544427,
+      "l2_leaf_reg": 5.865986197244271
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "pruned_engineered",
+      "preprocessing": "Clip_1_99_plus_YeoJohnson",
+      "C": 0.09442548805371118,
+      "penalty": "l2"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 3,
+      "learning_rate": 0.021639127369066723,
+      "l2_leaf_reg": 5.306970741955252
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "pruned_engineered",
+      "preprocessing": "StandardScaler",
+      "C": 0.6703985255432349,
+      "penalty": "l1"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 3,
+      "learning_rate": 0.0165611656437672,
+      "l2_leaf_reg": 7.285094582858673
+    }
+  },
+  {
+    "Logistic regression": {
+      "feature_set": "pruned_engineered",
+      "preprocessing": "StandardScaler",
+      "C": 0.4617070462305694,
+      "penalty": "l1"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 4,
+      "learning_rate": 0.02388536384794626,
+      "l2_leaf_reg": 1.2161021873082483
+    }
+  }
+]

@@ -1,0 +1,205 @@
+{
+  "id": "d4",
+  "title": "Heart failure · Follow-up mortality",
+  "nav_group": "Heart",
+  "nav_label": "D4 · Heart failure",
+  "eyebrow": "HEART · D4",
+  "subtitle": "Development and test split",
+  "dataset_name": "D4 · Heart failure",
+  "description": "Death recorded during variable follow-up in a heart failure cohort. Not a fixed-term risk estimate. Compare logistic regression, CatBoost and TabPFN with their optimized blend.",
+  "features": [
+    {
+      "name": "age",
+      "label": "Age",
+      "group": "Profile and history",
+      "unit": "years",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "step": 0.001
+    },
+    {
+      "name": "anaemia",
+      "label": "Anaemia",
+      "group": "Profile and history",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "creatinine_phosphokinase",
+      "label": "Creatine phosphokinase",
+      "group": "Clinical measurements",
+      "unit": "U/L",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 50000,
+      "step": 1
+    },
+    {
+      "name": "diabetes",
+      "label": "Diabetes",
+      "group": "Profile and history",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "ejection_fraction",
+      "label": "Ejection fraction",
+      "group": "Clinical measurements",
+      "unit": "%",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "name": "high_blood_pressure",
+      "label": "High blood pressure",
+      "group": "Profile and history",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "platelets",
+      "label": "Platelet count",
+      "group": "Clinical measurements",
+      "unit": "/µL",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 2000000,
+      "step": 0.01
+    },
+    {
+      "name": "serum_creatinine",
+      "label": "Serum creatinine",
+      "group": "Clinical measurements",
+      "unit": "mg/dL",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0.01,
+      "max": 50,
+      "step": 0.01
+    },
+    {
+      "name": "serum_sodium",
+      "label": "Serum sodium",
+      "group": "Clinical measurements",
+      "unit": "mEq/L",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 250,
+      "step": 1
+    },
+    {
+      "name": "sex",
+      "label": "Sex",
+      "group": "Profile and history",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "Female",
+          "value": 0
+        },
+        {
+          "label": "Male",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "smoking",
+      "label": "Smoking",
+      "group": "Profile and history",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "min_filled": 11,
+  "examples_held_out": true,
+  "deployed_model": "SLSQP Super Learner",
+  "builder": {
+    "type": "study"
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "No death recorded"
+    },
+    {
+      "id": 1,
+      "name": "Death recorded"
+    }
+  ],
+  "data_notes": [
+    "D4 uses the notebook’s final component settings and two TabPFN estimators.",
+    "Follow-up time is excluded. The notebook previously examined this holdout.",
+    "SLSQP weights minimize development log loss. An individual model can receive all or none of the weight.",
+    "The target of 95% recall applies to development folds only. Inspect the test false alarms and missed positives separately."
+  ],
+  "sources": [
+    "D4 Modeling · Heart Failure Clinical Records",
+    "d4_clean.parquet · d4_splits.json"
+  ]
+}

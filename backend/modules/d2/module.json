@@ -1,0 +1,277 @@
+{
+  "id": "d2",
+  "title": "Heart disease · Cleveland",
+  "subtitle": "D2 · 13 inputs",
+  "nav_label": "D2 · Cleveland",
+  "nav_group": "Heart",
+  "eyebrow": "HEART · D2",
+  "dataset_name": "D2 · Cleveland",
+  "description": "Explore the Cleveland cohort with two additional inputs: vessel count and thallium stress test results.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "Disease absent"
+    },
+    {
+      "id": 1,
+      "name": "Disease present"
+    }
+  ],
+  "deployed_model": "Logistic regression",
+  "builder": {
+    "type": "heart"
+  },
+  "min_filled": 11,
+  "examples_held_out": true,
+  "features": [
+    {
+      "name": "age",
+      "label": "Age",
+      "group": "Profile",
+      "unit": "years",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 18,
+      "max": 100,
+      "step": 1
+    },
+    {
+      "name": "sex",
+      "label": "Sex",
+      "group": "Profile",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 0,
+          "label": "Female"
+        },
+        {
+          "value": 1,
+          "label": "Male"
+        }
+      ]
+    },
+    {
+      "name": "cp",
+      "label": "Chest pain",
+      "group": "Profile",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 3,
+          "label": "Typical angina"
+        },
+        {
+          "value": 1,
+          "label": "Atypical angina"
+        },
+        {
+          "value": 2,
+          "label": "Non-anginal pain"
+        },
+        {
+          "value": 0,
+          "label": "Asymptomatic"
+        }
+      ]
+    },
+    {
+      "name": "trestbps",
+      "label": "Resting blood pressure",
+      "group": "Resting measurements",
+      "unit": "mmHg",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 399,
+      "step": 1
+    },
+    {
+      "name": "chol",
+      "label": "Serum cholesterol",
+      "group": "Resting measurements",
+      "unit": "mg/dL",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 999,
+      "step": 1
+    },
+    {
+      "name": "fbs",
+      "label": "Fasting blood sugar above 120 mg/dL",
+      "group": "Resting measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ]
+    },
+    {
+      "name": "restecg",
+      "label": "Resting ECG",
+      "group": "Resting measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 1,
+          "label": "Normal"
+        },
+        {
+          "value": 2,
+          "label": "ST–T abnormality"
+        },
+        {
+          "value": 0,
+          "label": "Left ventricular hypertrophy"
+        }
+      ]
+    },
+    {
+      "name": "thalach",
+      "label": "Maximum heart rate",
+      "group": "Exercise test",
+      "unit": "bpm",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 1,
+      "max": 250,
+      "step": 1
+    },
+    {
+      "name": "exang",
+      "label": "Exercise-induced angina",
+      "group": "Exercise test",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 0,
+          "label": "No"
+        },
+        {
+          "value": 1,
+          "label": "Yes"
+        }
+      ]
+    },
+    {
+      "name": "oldpeak",
+      "label": "ST depression (oldpeak)",
+      "group": "Exercise test",
+      "unit": "mm",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": -5,
+      "max": 10,
+      "step": 0.1
+    },
+    {
+      "name": "slope",
+      "label": "Peak exercise ST slope",
+      "group": "Exercise test",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 2,
+          "label": "Upsloping"
+        },
+        {
+          "value": 1,
+          "label": "Flat"
+        },
+        {
+          "value": 0,
+          "label": "Downsloping"
+        }
+      ]
+    },
+    {
+      "name": "ca",
+      "label": "Major vessels visible on fluoroscopy",
+      "group": "Additional tests",
+      "unit": "",
+      "required": false,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 0,
+          "label": "0"
+        },
+        {
+          "value": 1,
+          "label": "1"
+        },
+        {
+          "value": 2,
+          "label": "2"
+        },
+        {
+          "value": 3,
+          "label": "3"
+        }
+      ]
+    },
+    {
+      "name": "thal",
+      "label": "Thallium stress test",
+      "group": "Additional tests",
+      "unit": "",
+      "required": false,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "value": 2,
+          "label": "Normal"
+        },
+        {
+          "value": 1,
+          "label": "Fixed defect"
+        },
+        {
+          "value": 3,
+          "label": "Reversible defect"
+        }
+      ]
+    }
+  ],
+  "data_notes": [
+    "303 rows reduced to 302. The original target is inverted. Vessel code 4 and thallium code 0 were treated as missing.",
+    "D3 duplicates D2 after cleaning. All 302 D2 records match D1 on the shared fields after recoding. The two tests are not independent.",
+    "Only the training split was used to fit the deployed pipelines. The notebook compared models on the test split, so scores are exploratory."
+  ],
+  "sources": [
+    "heartd2.csv",
+    "Team notebook · mlprojet_version_finalefrr-1.ipynb, sections 4–8"
+  ]
+}

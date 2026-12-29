@@ -1,0 +1,287 @@
+{
+  "id": "d11",
+  "title": "Diabetic retinopathy · Debrecen",
+  "nav_group": "Eye",
+  "nav_label": "D11 · Retinopathy",
+  "eyebrow": "EYE · D11",
+  "subtitle": "Development and test split",
+  "dataset_name": "D11 · Messidor",
+  "description": "Uses 19 measurements extracted from retinal images, not image uploads. Compare logistic regression, CatBoost and TabPFN with their optimized blend.",
+  "features": [
+    {
+      "name": "quality",
+      "label": "Image quality",
+      "group": "Image indicators",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "Insufficient",
+          "value": 0
+        },
+        {
+          "label": "Sufficient",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "pre_screening",
+      "label": "Pre-screening abnormality",
+      "group": "Image indicators",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "ma1",
+      "label": "Microaneurysm count · level 1",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "ma2",
+      "label": "Microaneurysm count · level 2",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "ma3",
+      "label": "Microaneurysm count · level 3",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "ma4",
+      "label": "Microaneurysm count · level 4",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "ma5",
+      "label": "Microaneurysm count · level 5",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "ma6",
+      "label": "Microaneurysm count · level 6",
+      "group": "Microaneurysm detections",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "name": "exudate1",
+      "label": "Exudate measure · level 1",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate2",
+      "label": "Exudate measure · level 2",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate3",
+      "label": "Exudate measure · level 3",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate4",
+      "label": "Exudate measure · level 4",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate5",
+      "label": "Exudate measure · level 5",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate6",
+      "label": "Exudate measure · level 6",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate7",
+      "label": "Exudate measure · level 7",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "exudate8",
+      "label": "Exudate measure · level 8",
+      "group": "Exudate measurements",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 10000,
+      "step": 0.000001
+    },
+    {
+      "name": "macula_opticdisc_distance",
+      "label": "Macula–disc distance",
+      "group": "Normalized geometry",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.000001
+    },
+    {
+      "name": "opticdisc_diameter",
+      "label": "Optic disc diameter",
+      "group": "Normalized geometry",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.000001
+    },
+    {
+      "name": "am_fm_classification",
+      "label": "AM/FM positive",
+      "group": "Image indicators",
+      "unit": "",
+      "required": true,
+      "help": "",
+      "type": "choice",
+      "options": [
+        {
+          "label": "No",
+          "value": 0
+        },
+        {
+          "label": "Yes",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "min_filled": 19,
+  "examples_held_out": true,
+  "deployed_model": "SLSQP Super Learner",
+  "builder": {
+    "type": "study"
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "Retinopathy absent"
+    },
+    {
+      "id": 1,
+      "name": "Retinopathy present"
+    }
+  ],
+  "data_notes": [
+    "D11 metrics were regenerated, not copied from the notebook. The feature selection audit used development rows only.",
+    "Retinal features must use the Debrecen extraction scheme. Load a test example to explore the form.",
+    "SLSQP weights minimize development log loss. An individual model can receive all or none of the weight.",
+    "The target of 95% recall applies to development folds only. Inspect the test false alarms and missed positives separately."
+  ],
+  "sources": [
+    "D11 Modeling Improved v2 · Diabetic Retinopathy Debrecen",
+    "d11_clean.parquet · d11_splits.json"
+  ]
+}

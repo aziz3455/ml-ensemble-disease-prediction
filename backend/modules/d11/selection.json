@@ -1,0 +1,21 @@
+{
+  "groups": [
+    "diffs",
+    "ratios",
+    "curve"
+  ],
+  "params": {
+    "Logistic regression": {
+      "feature_set": "pruned_engineered",
+      "preprocessing": "RobustScaler",
+      "C": 3.028877568751854,
+      "penalty": "l2"
+    },
+    "CatBoost": {
+      "feature_set": "pruned_engineered",
+      "depth": 5,
+      "learning_rate": 0.01676493985300862,
+      "l2_leaf_reg": 7.127506447067503
+    }
+  }
+}

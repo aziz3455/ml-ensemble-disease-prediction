@@ -1,0 +1,81 @@
+@let data = study();
+<article>
+  <h2>Live models · {{ data.holdout.test_n }} test rows</h2>
+  @if (data.holdout.weights; as weights) {
+    <p>Development weights · Logistic regression
+      {{ weights['Logistic regression'] * 100 | number:'1.1-1' }}%, CatBoost
+      {{ weights['CatBoost'] * 100 | number:'1.1-1' }}%, TabPFN {{ weights['TabPFN'] * 100 | number:'1.1-1' }}%.
+      The highlighted cutoff targets {{ data.holdout.threshold_goal }}. These are test results, not clinical thresholds.</p>
+  } @else {
+  <p>Both models use a 0.50 cutoff. The highlighted row shows the alternative logistic
+    regression cutoff selected by F2 on training folds. It is not clinically validated.</p>
+  }
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Model</th><th>Cutoff</th><th>Precision</th><th>Recall</th><th>F1</th>
+        <th>Missed positives</th><th>False alarms</th></tr></thead>
+      <tbody>
+        @for (m of data.models; track m.name) {
+          @for (s of [m.test, m.screening]; track $index) {
+            @if (s) {
+              <tr [class.accent]="s === m.screening">
+                <th>{{ m.name }}</th><td>{{ s.threshold | number:'1.2-4' }}</td>
+                <td>{{ s.precision | number:'1.3-3' }}</td><td>{{ s.recall | number:'1.3-3' }}</td>
+                <td>{{ s.f1 | number:'1.3-3' }}</td><td>{{ s.confusion[1][0] }}</td><td>{{ s.confusion[0][1] }}</td>
+              </tr>
+            }
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</article>
+<div class="plots">
+  @for (m of data.models; track m.name) {
+    <article>
+      <h2>{{ m.name }}</h2>
+      <figure>
+        <svg viewBox="0 0 260 252" role="img" [attr.aria-label]="m.name + ' ROC curve'">
+          <path d="M40 10V210H240" stroke="#9cb2bf" fill="none"/>
+          <path d="M40 210L240 10" stroke="#9cb2bf" stroke-dasharray="4 4"/>
+          <polyline [attr.points]="points(m.roc)" stroke="#087e75" stroke-width="2.5" fill="none"/>
+          <text x="29" y="14">1</text><text x="29" y="219">0</text><text x="236" y="224">1</text>
+          <text x="140" y="240" text-anchor="middle">False positive rate</text>
+          <text transform="translate(16 110) rotate(-90)" text-anchor="middle">True positive rate</text>
+        </svg>
+        <figcaption>ROC-AUC {{ m.test.auc | number:'1.3-3' }} · Test accuracy {{ m.test.accuracy * 100 | number:'1.1-1' }}%</figcaption>
+      </figure>
+      <table class="matrix" aria-label="Confusion matrix at 0.50">
+        <thead><tr><th>Actual</th><th>Predicted −</th><th>Predicted +</th></tr></thead>
+        <tbody>
+          @for (row of m.test.confusion; track $index; let i = $index) {
+            <tr><th>{{ i ? 'Present' : 'Absent' }}</th>
+              @for (count of row; track $index) { <td [class.correct]="i === $index">{{ count }}</td> }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  }
+</div>
+@if (data.holdout.benchmark.length) {
+<article>
+  <h2>Notebook benchmark · 12 models</h2>
+  <p>Original test results, ranked by F1. The notebook used this split to compare models,
+    so it is not an independent final evaluation. D2 overlaps with D1.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Model</th><th>Family</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr></thead>
+      <tbody>
+        @for (m of data.holdout.benchmark; track m.name) {
+          <tr><th>{{ m.name }}</th><td>{{ m.family }}</td>
+            @for (value of [m.accuracy, m.precision, m.recall, m.f1, m.auc]; track $index) {
+              <td>{{ value | number:'1.3-3' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</article>
+}

@@ -10,3 +10,4 @@ legacy
 *.tmp
 artifacts/*.pkl
 **/.cache
+**/*.safetensors

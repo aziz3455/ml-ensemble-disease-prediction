@@ -73,6 +73,12 @@ class Module:
             return self._models
 
     def _load_or_train(self) -> dict[str, Any]:
+        kind = self.meta.get("builder", {}).get("type")
+        if kind in ("heart", "study"):
+            saved = joblib.load(self.folder / f"{kind}.joblib")
+            if saved["version"] != sklearn.__version__:
+                raise RuntimeError("Rebuild the saved pipelines with the pinned sklearn version")
+            return saved["models"]
         if self.cache_file.is_file():
             try:
                 return joblib.load(self.cache_file)
@@ -147,6 +153,15 @@ class Module:
         for name, pipe in models.items():
             p1 = float(pipe.predict_proba(X)[0, 1])
             votes.append({"name": name, "family": family.get(name, ""), "probability": p1, "class_id": int(p1 >= 0.5)})
+        if self.meta.get("builder", {}).get("type") == "study":
+            from services.tabpfn_client import probability
+            p_tab = probability(self.id, X.iloc[0].to_dict())
+            votes.append({"name": "TabPFN", "family": family["TabPFN"],
+                          "probability": p_tab, "class_id": int(p_tab >= 0.5)})
+            weights = self.results["holdout"]["weights"]
+            blend = sum(weights[v["name"]] * v["probability"] for v in votes)
+            votes.append({"name": deployed, "family": family[deployed],
+                          "probability": blend, "class_id": int(blend >= 0.5)})
         main = next((v for v in votes if v["name"] == deployed), None)
         if main is None:  # modele deploye indisponible (bibliotheque bloquee) : on prend le meilleur disponible
             main = votes[0]
@@ -155,7 +170,13 @@ class Module:
         by_family: dict[str, list[float]] = {}
         for v in votes:
             by_family.setdefault(v["family"], []).append(v["probability"])
+        extra = {}
+        if self.results and "holdout" in self.results:
+            primary = next(m for m in self.results["models"] if m["name"] == deployed)
+            threshold = primary["screening"]["threshold"]
+            extra["screening"] = {"threshold": threshold, "class_id": int(p1 >= threshold)}
         return {
+            **extra,
             "module": self.id,
             "dataset": self.meta["dataset_name"],
             "model": deployed,
@@ -175,6 +196,11 @@ class Module:
     def summary(self) -> dict[str, Any]:
         r = self.results or {}
         dep = next((m for m in r.get("models", []) if m["name"] == self.meta["deployed_model"]), None)
+        if dep and "holdout" in r:
+            accuracy, f1 = dep["test"]["accuracy"], dep["test"]["f1"]
+        else:
+            accuracy = dep["metrics"]["accuracy"]["mean"] if dep else None
+            f1 = dep["metrics"]["f1"]["mean"] if dep else None
         return {
             "id": self.id,
             "title": self.meta["title"],
@@ -189,8 +215,8 @@ class Module:
             "n_classes": len(self.meta["classes"]),
             "n_models": len(r.get("models", [])),
             "deployed_model": self.meta["deployed_model"],
-            "accuracy": dep["metrics"]["accuracy"]["mean"] if dep else None,
-            "f1": dep["metrics"]["f1"]["mean"] if dep else None,
+            "accuracy": accuracy,
+            "f1": f1,
             "majority_baseline": r.get("dataset", {}).get("majority_baseline"),
             **self._kpis(dep, r),
         }
@@ -198,6 +224,9 @@ class Module:
     @staticmethod
     def _kpis(dep, r) -> dict[str, Any]:
         """Modules « foie » : la carte d'accueil montre le ROC-AUC (validation croisée et jeu de test) au lieu de l'accuracy."""
+        if dep and "holdout" in r:
+            return {"kpis": [{"label": "Test accuracy", "value": dep["test"]["accuracy"]},
+                             {"label": "Test F1", "value": dep["test"]["f1"]}]}
         if dep and r.get("primary_metric") == "auc":
             return {"kpis": [{"label": "ROC-AUC, 15-fold CV", "value": dep["metrics"]["auc"]["mean"]},
                              {"label": "ROC-AUC, locked test", "value": (dep.get("test") or {}).get("auc")}]}

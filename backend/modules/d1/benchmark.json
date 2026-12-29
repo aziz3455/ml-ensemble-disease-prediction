@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Régression logistique",
+    "family": "Référence",
+    "cv": 0.879,
+    "accuracy": 0.891,
+    "precision": 0.894,
+    "recall": 0.912,
+    "f1": 0.903,
+    "auc": 0.935
+  },
+  {
+    "name": "Stacking multi-niveaux",
+    "family": "Stacking",
+    "cv": null,
+    "accuracy": 0.891,
+    "precision": 0.902,
+    "recall": 0.902,
+    "f1": 0.902,
+    "auc": 0.934
+  },
+  {
+    "name": "Stacking classique",
+    "family": "Stacking",
+    "cv": null,
+    "accuracy": 0.891,
+    "precision": 0.902,
+    "recall": 0.902,
+    "f1": 0.902,
+    "auc": 0.935
+  },
+  {
+    "name": "Bagging classique",
+    "family": "Bagging",
+    "cv": 0.866,
+    "accuracy": 0.886,
+    "precision": 0.879,
+    "recall": 0.922,
+    "f1": 0.9,
+    "auc": 0.916
+  },
+  {
+    "name": "Extra Trees",
+    "family": "Bagging",
+    "cv": 0.881,
+    "accuracy": 0.88,
+    "precision": 0.864,
+    "recall": 0.931,
+    "f1": 0.896,
+    "auc": 0.934
+  },
+  {
+    "name": "AdaBoost",
+    "family": "Boosting",
+    "cv": 0.875,
+    "accuracy": 0.88,
+    "precision": 0.892,
+    "recall": 0.892,
+    "f1": 0.892,
+    "auc": 0.922
+  },
+  {
+    "name": "Random Forest",
+    "family": "Bagging",
+    "cv": 0.875,
+    "accuracy": 0.875,
+    "precision": 0.869,
+    "recall": 0.912,
+    "f1": 0.89,
+    "auc": 0.926
+  },
+  {
+    "name": "Soft Voting",
+    "family": "Voting (ajout)",
+    "cv": null,
+    "accuracy": 0.875,
+    "precision": 0.891,
+    "recall": 0.882,
+    "f1": 0.887,
+    "auc": 0.927
+  },
+  {
+    "name": "XGBoost",
+    "family": "Boosting",
+    "cv": 0.884,
+    "accuracy": 0.875,
+    "precision": 0.891,
+    "recall": 0.882,
+    "f1": 0.887,
+    "auc": 0.923
+  },
+  {
+    "name": "Stacking d'ensembles",
+    "family": "Stacking",
+    "cv": null,
+    "accuracy": 0.87,
+    "precision": 0.882,
+    "recall": 0.882,
+    "f1": 0.882,
+    "auc": 0.929
+  },
+  {
+    "name": "CatBoost",
+    "family": "Boosting",
+    "cv": 0.884,
+    "accuracy": 0.864,
+    "precision": 0.897,
+    "recall": 0.853,
+    "f1": 0.874,
+    "auc": 0.927
+  },
+  {
+    "name": "Arbre de décision seul",
+    "family": "Référence",
+    "cv": 0.855,
+    "accuracy": 0.81,
+    "precision": 0.853,
+    "recall": 0.794,
+    "f1": 0.822,
+    "auc": 0.879
+  }
+]

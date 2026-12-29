@@ -3,6 +3,9 @@ services:
     build: ./backend
     environment:
       PANDERM_DIR: /assets
+      TABPFN_DIR: /assets
+      TABPFN_DOWNLOAD: ${TABPFN_DOWNLOAD:-1}
+      TABPFN_DEVICE: ${TABPFN_DEVICE:-auto}
       PANDERM_DEVICE: cpu
       PANDERM_DOWNLOAD: ${PANDERM_DOWNLOAD:-1}
     volumes:

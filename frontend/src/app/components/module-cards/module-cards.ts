@@ -20,6 +20,7 @@ import { ModulesService, ModuleSummary } from '../../services/modules';
         <span class="eyebrow">GROUP DATASETS · TABULAR DATA</span>
         <h2>Model comparison on the group's datasets</h2>
         <p>
+          D1 and D2 include a 12-model notebook benchmark. D4 and D11 compare three classifiers and their blend.
           The kidney modules compare 16 models. The liver modules also include
           three neural network approaches. Open a module to see its evaluation
           protocol, results and examples.
